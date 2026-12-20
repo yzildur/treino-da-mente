@@ -177,6 +177,17 @@ table{font-size:.85rem}td,th{padding:.35rem .25rem}
 .mesa.emp{padding:.35rem;gap:.5rem}
 .mesa.emp .carta .c{font-size:calc(var(--cw)*.43);left:calc(var(--cw)*.05);letter-spacing:-.05em}
 .mesa.emp .carta .m{font-size:calc(var(--cw)*.6)}
+/* setas em fuga e argolas presas */
+.quadro{display:block;width:min(94vw,calc(100vh - 15.5rem),36rem);aspect-ratio:1;background:var(--papel);border:2px solid var(--linha);border-radius:.6rem;touch-action:manipulation}
+.quadro.esc{background:#16263a;border-color:#16263a}
+.quadro g.peca{cursor:pointer;transition:transform .55s ease-in,opacity .55s ease-in}
+.quadro g.peca:focus{outline:none}.quadro g.peca:focus-visible .marca{stroke:#f2a900;stroke-width:.06}
+.quadro g.nao{stroke:#d1281e;fill:#d1281e}
+.quadro g.dica,.quadro g.bloq{stroke:#e09a00;fill:#e09a00}
+.quadro.esc g.nao .anel{stroke:#fff}
+.quadro.esc g.dica .anel,.quadro.esc g.bloq{stroke:#fff;fill:#fff}
+.quadro .some{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.quadro g.peca{transition:none}}
 </style>
 </head>
 <body>
@@ -356,6 +367,51 @@ jogo({id:'diferente',cat:'ate',ic:'🔍',nome:'Ache o diferente',como:['Todas as
     const bs=[...Array(t*t)].map((_,i)=>h('button',{cl:'item dif',on(){if(acabou)return;if(i===k){acabou=true;if(lim)ok++;somCerto();bs[i].classList.add('certa');ret.className='retorno ok';ret.textContent='✓ '+um(ELOGIO);c.depois(prox,1000)}else{lim=false;somErro();bs[i].classList.add('errada');ret.textContent='Essa é igual às outras. Continue procurando.'}}},i===k?p[1]:p[0]));
     c.poe(h('p',{cl:'pede'},'Qual é diferente das outras?'),h('div',{cl:'grade',css:`grid-template-columns:repeat(${t},auto);--t:min(calc((100vh - 13rem)/${t} - .35rem),calc((100vw - 1.4rem)/${t} - .35rem),6.5rem);gap:.35rem`},bs),ret)})()}});
 
+const SVGNS='http://www.w3.org/2000/svg',sv=(t,a={},...f)=>{const e=document.createElementNS(SVGNS,t);for(const k in a)e.setAttribute(k,a[k]);e.append(...f);return e};
+const DIR4=[[0,1],[1,0],[0,-1],[-1,0]];
+/* Argolas presas: cada peça (argola ou bastão) pode prender a vizinha com um gancho. A direção dos ganchos segue uma fila sorteada, então sempre há solução. */
+jogo({id:'argolas',cat:'ate',ic:'◎',nome:'Argolas presas',como:['Algumas peças estão presas pelo gancho de outra. O gancho tem a cor da peça dona dele.','Clique em uma peça que não esteja presa por nenhum gancho. Ela sai do quadro e leva os ganchos dela junto.','A partir do nível 5 aparecem também bastões, retos ou em L. Eles prendem e são presos do mesmo jeito.','Solte todas as peças.'],inicia(c){
+  const n=Math.min(celular()?13:18,[4,5,6,7,9,10,12,14,16,18][c.n-1]),pb=[0,0,0,0,.25,.3,.35,.4,.45,.5][c.n-1],W=Math.ceil(Math.sqrt(n*(1.8+pb*2.4))),ex=[0,0,.15,.2,.25,.3,.35,.4,.45,.5][c.n-1];
+  let P,onde,par;
+  do{P=[];onde=new Map();par=[];const poe=cs=>{cs.forEach(([x,y])=>onde.set(x+','+y,P.length));P.push(cs);return P.length-1},livre=(x,y)=>x>=0&&y>=0&&x<W&&y<W&&!onde.has(x+','+y);
+    poe([[Math.floor(W/2),Math.floor(W/2)]]);
+    for(let t=0;P.length<n&&t<5000;t++){const i=rnd(0,P.length-1),[x,y]=um(P[i]),[dx,dy]=um(DIR4),nx=x+dx,ny=y+dy;if(!livre(nx,ny))continue;const cs=[[nx,ny]];
+      if(Math.random()<pb){const [ax,ay]=um(DIR4),c2=[nx+ax,ny+ay];if(livre(...c2)){cs.push(c2);if(Math.random()<.5){const [bx,by]=um(ax?[[0,1],[0,-1]]:[[1,0],[-1,0]]),c3=[c2[0]+bx,c2[1]+by];if(livre(...c3))cs.push(c3)}}}
+      const j=poe(cs);par.push({a:i,b:j,ca:[x,y],cb:[nx,ny]})}
+  }while(P.length<n);
+  P.forEach((cs,i)=>cs.forEach(([x,y])=>[[1,0],[0,1]].forEach(([dx,dy])=>{const j=onde.get((x+dx)+','+(y+dy));if(j!=null&&j!==i&&!par.some(e=>(e.a===i&&e.b===j)||(e.a===j&&e.b===i))&&Math.random()<ex)par.push({a:i,b:j,ca:[x,y],cb:[x+dx,y+dy]})})));
+  const fila=[];mistura(P.map((_,i)=>i)).forEach((p,k)=>fila[p]=k);
+  const G=par.map(e=>fila[e.a]<fila[e.b]?{d:e.a,p:e.b,cd:e.ca,cp:e.cb}:{d:e.b,p:e.a,cd:e.cb,cp:e.ca});
+  const COR=['#ff5a4f','#4da3ff','#5fd35f','#ffb02e','#c77dff','#ff7eb6','#3fd6d0','#f2e14c'],cor=[];
+  P.forEach((cs,i)=>{const viz=new Set(cs.flatMap(([x,y])=>DIR4.map(([dx,dy])=>onde.get((x+dx)+','+(y+dy)))).filter(j=>j!=null&&j!==i).map(j=>cor[j]));cor[i]=mistura(COR).find(x=>!viz.has(x))||um(COR)});
+  const tc=P.flat(),xs=tc.map(p=>p[0]),ys=tc.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0+1,hh=Math.max(...ys)-y0+1;
+  const svg=sv('svg',{viewBox:`${x0-.08} ${y0-.08} ${w+.16} ${hh+.16}`,class:'quadro esc',style:`aspect-ratio:${w}/${hh};width:min(94vw,calc((100vh - 15.5rem)*${(w/hh).toFixed(3)}),${(36*w/hh).toFixed(2)}rem)`});
+  const anel=i=>P[i].length===1;
+  /* Argola aberta em C: a abertura fica na diagonal, voltada para um lado sem ganchos. */
+  const abertura=i=>{const [x,y]=P[i][0],liga=([dx,dy])=>par.some(e=>(e.a===i&&e.cb[0]===x+dx&&e.cb[1]===y+dy)||(e.b===i&&e.ca[0]===x+dx&&e.ca[1]===y+dy));
+    const diag=[[1,1],[-1,1],[-1,-1],[1,-1]],boas=diag.filter(([a,b])=>!liga([a,0])&&!liga([0,b])),[gx,gy]=um(boas.length?boas:diag),g=Math.atan2(gy,gx),r=.27,cx=x+.5,cy=y+.5;
+    const p=t=>(cx+r*Math.cos(t)).toFixed(3)+' '+(cy+r*Math.sin(t)).toFixed(3);return`M${p(g+.6)}A${r} ${r} 0 1 1 ${p(g-.6)}`};
+  const vivo=P.map(()=>true),ret=h('div',{cl:'retorno',role:'status'});let erros=0,dicas=0,resta=n;
+  const pecas=P.map((cs,i)=>{const pts=cs.map(([x,y])=>`${x+.5},${y+.5}`).join(' ');
+    const g=sv('g',{class:'peca',stroke:cor[i],fill:cor[i],tabindex:'0',role:'button','aria-label':(anel(i)?'Argola ':'Bastão ')+(i+1)},...(anel(i)?
+      [sv('path',{d:abertura(i),fill:'none','stroke-width':.09,'stroke-linecap':'round',class:'anel marca'}),sv('circle',{cx:cs[0][0]+.5,cy:cs[0][1]+.5,r:.46,fill:'transparent',stroke:'none'})]:
+      [sv('polyline',{points:pts,fill:'none','stroke-width':.13,'stroke-linecap':'round','stroke-linejoin':'round',class:'anel marca'}),sv('polyline',{points:pts,fill:'none',stroke:'transparent','stroke-width':.85,'stroke-linecap':'round','stroke-linejoin':'round','pointer-events':'stroke'})]));
+    g.onclick=()=>toca(i);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toca(i)}};return g});
+  /* O gancho sai da peça dona e termina numa presilha em C que morde a borda da argola, ou abraça o bastão. */
+  const ganchos=G.map(({d,p,cd,cp})=>{const [ax,ay]=cd,[bx,by]=cp,ux=bx-ax,uy=by-ay,R=.15,k=anel(p)?.27:0,cx=bx+.5-ux*k,cy=by+.5-uy*k,f=Math.atan2(uy,ux),s0=anel(d)?.22:.1;
+    const arco=[...Array(13)].map((_,j)=>{const t=f+Math.PI/3+j*(4*Math.PI/3)/12;return(cx+R*Math.cos(t)).toFixed(3)+','+(cy+R*Math.sin(t)).toFixed(3)}).join(' ');
+    return sv('g',{stroke:cor[d],fill:'none','stroke-linecap':'round','stroke-linejoin':'round','pointer-events':'none',class:'gancho'},sv('line',{x1:ax+.5+ux*s0,y1:ay+.5+uy*s0,x2:cx-ux*R,y2:cy-uy*R,'stroke-width':.1}),sv('polyline',{points:arco,'stroke-width':.09}))});
+  svg.append(...pecas,...ganchos);
+  const presos=i=>G.map((e,k)=>k).filter(k=>G[k].p===i&&vivo[G[k].d]);
+  const limpa=()=>svg.querySelectorAll('.nao,.dica,.bloq').forEach(e=>e.classList.remove('nao','dica','bloq'));
+  function toca(i){if(!vivo[i])return;limpa();ret.className='retorno';ret.textContent='';const pr=presos(i);
+    if(!pr.length){vivo[i]=false;resta--;pecas[i].classList.add('some');pecas[i].style.transform='scale(.4)';pecas[i].style.transformOrigin=`${P[i][0][0]+.5}px ${P[i][0][1]+.5}px`;
+      G.forEach((e,k)=>{if(e.d===i)ganchos[k].classList.add('some')});som(560+(n-resta)*15,.1);c.prog(resta===1?'Falta 1':`Faltam ${resta}`);
+      if(!resta){somCerto();c.prog('Pronto!');c.depois(()=>c.fim(1-erros*.1-dicas*.1,erros?`Você soltou as ${n} peças, com ${erros} ${erros===1?'tentativa presa':'tentativas presas'}.`:`Você soltou as ${n} peças sem nenhum engano.`),800)}}
+    else{erros++;somErro();pecas[i].classList.add('nao');pr.forEach(k=>ganchos[k].classList.add('bloq'));ret.classList.add('nao');ret.textContent=pr.length===1?'Esta peça está presa pelo gancho marcado em branco.':'Esta peça está presa pelos ganchos marcados em branco.';c.depois(()=>{if(!pecas[i].classList.contains('some'))limpa()},2200)}}
+  const dica=()=>{limpa();const i=P.findIndex((_,i)=>vivo[i]&&!presos(i).length);if(i<0)return;dicas++;pecas[i].classList.add('dica');ret.className='retorno';ret.textContent='A peça marcada em branco está solta.'};
+  c.prog(`Faltam ${n}`);c.poe(h('p',{cl:'pede'},'Clique em uma peça que esteja solta'),svg,ret,bt('Dica',dica))}});
+
 /* ===== CÁLCULO ===== */
 function conta(n){const m=()=>{const a=rnd(2,n<5?5:9),b=rnd(2,9);return[`${a} × ${b}`,a*b]},s=(x,y)=>{const a=rnd(x,y),b=rnd(x,y);return[`${a} + ${b}`,a+b]},t=(x,y)=>{let a=rnd(x,y),b=rnd(x,y);if(a<b)[a,b]=[b,a];return[`${a} − ${b}`,a-b]},d=()=>{const b=rnd(2,9),q=rnd(2,n<8?9:15);return[`${b*q} ÷ ${b}`,q]};
   return um([[()=>s(1,9)],[()=>s(2,12),()=>t(2,12)],[()=>s(5,40),()=>t(5,40)],[m,()=>s(10,60),()=>t(10,60)],[m,m,()=>t(10,90)],[m,d,()=>s(20,99)],[d,()=>s(50,200),()=>t(50,200)],[()=>{const a=rnd(11,25),b=rnd(3,8);return[`${a} × ${b}`,a*b]},d,()=>t(80,400)],[()=>s(100,500),()=>t(100,900),d],[()=>{const a=rnd(3,12),b=rnd(3,9),e=rnd(5,40);return[`${a} × ${b} + ${e}`,a*b+e]},()=>{const a=rnd(50,200),b=rnd(20,90),e=rnd(5,45);return[`${a} + ${b} − ${e}`,a+b-e]}]][n-1])()}
@@ -401,6 +457,35 @@ jogo({id:'depois',cat:'rac',ic:'…?',nome:'O que vem depois?',como:['Há uma re
     if(k==='fib'){s=[rnd(1,4),rnd(2,6)];while(s.length<6)s.push(s.at(-1)+s.at(-2));e='Cada número é a soma dos dois anteriores.'}
     const r=s.pop();return{pede:'Qual número vem depois?',corpo:h('div',{cl:'grandao'},s.join(', ')+', ?'),ops:opsNum(r,[1,2,3,5]),exp:`${e} O certo é ${r}.`}};
   perguntas(c,7,()=>n===1||(n<4&&Math.random()<.5)?fig():num())}});
+
+/* Setas em fuga: as setas são criadas uma a uma, cada uma com o caminho livre na hora em que entra; tirando na ordem inversa, sempre há solução. */
+const TINTAS=['#1d3557','#8a2a5d','#0b6b62','#9c3416','#5a3da3','#2254a3','#35661c'];
+jogo({id:'fuga',cat:'rac',ic:'↗\ufe0e',nome:'Setas em fuga',como:['Cada seta sai do quadro andando para a frente, na direção da ponta.','Clique em uma seta que tenha o caminho livre até a borda. Se outra seta estiver no caminho, ela não sai.','Tire todas as setas do quadro.'],inicia(c){
+  const N=Math.min(celular()?9:13,[5,6,6,7,8,9,10,11,12,13][c.n-1]),mx=[3,3,4,4,4,5,5,5,6,6][c.n-1],den=(l,q)=>l>=0&&q>=0&&l<N&&q<N;
+  let oc,A;
+  const raio=a=>{const [l,q]=a.p.at(-1),r=[];let i=l+a.d[0],j=q+a.d[1];while(den(i,j)){r.push(i*N+j);i+=a.d[0];j+=a.d[1]}return r};
+  do{oc=Array(N*N).fill(-1);A=[];
+    for(let t=0;t<N*N*30;t++){const s=rnd(0,N*N-1);if(oc[s]>=0)continue;const p=[[Math.floor(s/N),s%N]],L=rnd(2,mx);let d=um(DIR4);
+      while(p.length<L){const [l,q]=p.at(-1),op=DIR4.filter(([a,b])=>den(l+a,q+b)&&oc[(l+a)*N+q+b]<0&&!p.some(x=>x[0]===l+a&&x[1]===q+b));if(!op.length)break;d=op.includes(d)&&Math.random()<.55?d:um(op);p.push([l+d[0],q+d[1]])}
+      if(p.length<2)continue;const [l1,q1]=p.at(-1),[l0,q0]=p.at(-2),a={p,d:[l1-l0,q1-q0]};
+      if(raio(a).every(k=>oc[k]<0&&!p.some(x=>x[0]*N+x[1]===k))){p.forEach(x=>oc[x[0]*N+x[1]]=A.length);A.push(a)}}
+  }while(A.length<Math.min(4,N));
+  const svg=sv('svg',{viewBox:`0 0 ${N} ${N}`,class:'quadro'}),ret=h('div',{cl:'retorno',role:'status'});let erros=0,dicas=0,resta=A.length;
+  for(let k=0;k<N*N;k++)svg.append(sv('circle',{cx:k%N+.5,cy:Math.floor(k/N)+.5,r:.05,fill:'#a9b8c8'}));
+  A.forEach((a,i)=>{const pts=a.p.map(([l,q])=>`${q+.5},${l+.5}`).join(' '),[l,q]=a.p.at(-1),x=q+.5,y=l+.5,dx=a.d[1],dy=a.d[0],cor=TINTAS[i%TINTAS.length];
+    const ponta=[[x+dx*.42,y+dy*.42],[x-dx*.02-dy*.26,y-dy*.02+dx*.26],[x-dx*.02+dy*.26,y-dy*.02-dx*.26]].map(v=>v.join(',')).join(' ');
+    a.g=sv('g',{class:'peca',stroke:cor,fill:cor,tabindex:'0',role:'button','aria-label':`Seta ${i+1}`},
+      sv('polyline',{points:pts,fill:'none','stroke-width':.15,'stroke-linecap':'round','stroke-linejoin':'round',class:'marca'}),sv('polygon',{points:ponta,stroke:'none'}),
+      sv('polyline',{points:pts,fill:'none',stroke:'transparent','stroke-width':.9,'stroke-linecap':'round','stroke-linejoin':'round','pointer-events':'stroke'}));
+    a.g.onclick=()=>toca(i);a.g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toca(i)}};svg.append(a.g)});
+  const limpa=()=>svg.querySelectorAll('.nao,.dica,.bloq').forEach(e=>e.classList.remove('nao','dica','bloq'));
+  const livre=a=>!a.fora&&raio(a).every(k=>oc[k]<0);
+  function toca(i){const a=A[i];if(a.fora)return;limpa();ret.className='retorno';ret.textContent='';const b=raio(a).find(k=>oc[k]>=0);
+    if(b==null){a.fora=true;resta--;a.p.forEach(x=>oc[x[0]*N+x[1]]=-1);a.g.style.transform=`translate(${a.d[1]*N}px,${a.d[0]*N}px)`;a.g.classList.add('some');som(500+(A.length-resta)*12,.1);
+      c.prog(resta===1?'1 seta':`Faltam ${resta}`);if(!resta){somCerto();c.prog('Pronto!');c.depois(()=>c.fim(1-erros*.1-dicas*.1,erros?`Você tirou as ${A.length} setas, com ${erros} ${erros===1?'seta bloqueada':'setas bloqueadas'}.`:`Você tirou as ${A.length} setas sem nenhum bloqueio.`),800)}}
+    else{erros++;somErro();a.g.classList.add('nao');A[oc[b]].g.classList.add('bloq');ret.classList.add('nao');ret.textContent='Esta seta está bloqueada pela seta marcada em amarelo.';c.depois(()=>{if(!a.fora)limpa()},2200)}}
+  const dica=()=>{limpa();const a=A.find(livre);if(!a)return;dicas++;a.g.classList.add('dica');ret.className='retorno';ret.textContent='A seta marcada em amarelo tem o caminho livre.'};
+  c.prog(`Faltam ${A.length}`);c.poe(h('p',{cl:'pede'},'Clique em uma seta com o caminho livre'),svg,ret,bt('Dica',dica))}});
 
 /* ===== PALAVRAS ===== */
 jogo({id:'caca',cat:'lin',ic:'ABC',nome:'Caça-palavras',como:['Encontre no quadro as palavras da lista.','Clique na primeira letra da palavra e depois na última. Não precisa arrastar.'],inicia(c){
