@@ -185,8 +185,9 @@ table{font-size:.85rem}td,th{padding:.35rem .25rem}
 .quadro g.nao{stroke:#d1281e;fill:#d1281e}
 .quadro g.dica,.quadro g.bloq{stroke:#e09a00;fill:#e09a00}
 .quadro.esc g.nao .anel{stroke:#fff}
-.quadro.esc g.dica .anel,.quadro.esc g.bloq{stroke:#fff;fill:#fff}
+.quadro.esc g.dica .anel{stroke:#fff}.quadro.esc g.bloq{stroke:#fff;fill:#fff}
 .quadro .some{opacity:0;pointer-events:none}
+.quadro .gira{transition:transform .3s ease}
 @media (prefers-reduced-motion:reduce){.quadro g.peca{transition:none}}
 </style>
 </head>
@@ -251,7 +252,7 @@ function janela(titulo,texto,botoes){const v=h('div',{cl:'veu',role:'dialog','ar
 const CATS=[['mem','Memória','#0b6b62'],['ate','Atenção','#2254a3'],['cal','Cálculo','#8a2a5d'],['rac','Raciocínio','#5a3da3'],['lin','Palavras','#35661c'],['car','Cartas','#9c3416']];
 const J=[];const jogo=o=>{if(TOQUE)o.como=o.como.filter(t=>!t.includes('teclado'));J.push(o)};
 const corDe=g=>CATS.find(c=>c[0]===g.cat)[2];
-const niv=g=>D.nivel[g.id]||1;
+const niv=g=>D.nivel[g.id]||1,topo=g=>g.max||10;
 
 function doDia(){const d=hojeISO();if(!D.dia||D.dia.d!==d){const n=Math.floor(Date.now()/864e5);
     const ids=CATS.map((c,i)=>{const l=J.filter(g=>g.cat===c[0]&&!g.longo);return l[(n+i)%l.length].id});ids.splice(n%6,1);D.dia={d,ids,feitos:0};salva()}return D.dia}
@@ -265,8 +266,8 @@ function inicio(){circ=null;const dia=doDia(),hr=new Date().getHours();
     h('button',{cl:'jogo',on:()=>{circ=null;abre(g)}},h('span',{cl:'ic'+(/^[\w$+ −]{2,}/.test(g.ic)?' p':''),'aria-hidden':'true'},g.ic),h('span',{},g.nome,h('small',{},g.semNivel?(g.sub||'Sem níveis'):'Nível '+niv(g)))))))))}
 function barra(g,prog,extra){return h('header',{cl:'barra'},bt('← Início',extra||inicio),h('h1',{},g?g.nome:prog),g?h('span',{cl:'prog'},prog||''):null)}
 function abre(g){let n=niv(g);const out=h('output',{},'Nível '+n);
-  const muda=k=>{n=Math.max(1,Math.min(10,n+k));D.nivel[g.id]=n;salva();out.textContent='Nível '+n;a.disabled=n===1;b.disabled=n===10};
-  const a=bt('− Mais fácil',()=>muda(-1)),b=bt('+ Mais difícil',()=>muda(1));a.disabled=n===1;b.disabled=n===10;
+  const muda=k=>{n=Math.max(1,Math.min(topo(g),n+k));D.nivel[g.id]=n;salva();out.textContent='Nível '+n;a.disabled=n===1;b.disabled=n===topo(g)};
+  const a=bt('− Mais fácil',()=>muda(-1)),b=bt('+ Mais difícil',()=>muda(1));a.disabled=n===1;b.disabled=n===topo(g);
   const go=bt('Começar',()=>joga(g),'forte grande');
   tela(corDe(g),barra(g,circ?`Exercício ${circ.feitos+1} de ${circ.ids.length}`:''),h('main',{cl:'area'},h('div',{cl:'cartaz'},h('h2',{},g.nome),...g.como.map(t=>h('p',{},t)),g.semNivel?null:h('div',{cl:'nivel'},a,out,b),h('div',{cl:'linha'},go))));go.focus()}
 function joga(g){const prog=h('span',{cl:'prog'}),area=h('main',{cl:'area'});
@@ -277,7 +278,7 @@ function joga(g){const prog=h('span',{cl:'prog'}),area=h('main',{cl:'area'});
     fim(nota,frase){if(c.vivo)resultado(g,Math.max(0,Math.min(1,nota)),frase)}};
   g.inicia(c)}
 function resultado(g,nota,frase){const antes=niv(g);let n=antes,m='';
-  if(!g.semNivel){if(nota>=.85&&n<10)n++;else if(nota<.5&&n>1)n--;D.nivel[g.id]=n;
+  if(!g.semNivel){if(nota>=.85&&n<topo(g))n++;else if(nota<.5&&n>1)n--;D.nivel[g.id]=n;
     if(n>antes)m=`Você avançou para o nível ${n}.`;else if(n<antes)m=`Vamos praticar um pouco no nível ${n}.`}
   D.hist.push([hojeISO(),g.id,Math.round(nota*100),antes]);if(D.hist.length>3000)D.hist.shift();
   const t=nota>=.85?'Excelente!':nota>=.6?'Muito bem!':'Bom treino!';let nav;somFim();
@@ -369,9 +370,13 @@ jogo({id:'diferente',cat:'ate',ic:'🔍',nome:'Ache o diferente',como:['Todas as
 
 const SVGNS='http://www.w3.org/2000/svg',sv=(t,a={},...f)=>{const e=document.createElementNS(SVGNS,t);for(const k in a)e.setAttribute(k,a[k]);e.append(...f);return e};
 const DIR4=[[0,1],[1,0],[0,-1],[-1,0]];
-/* Argolas presas: cada peça (argola ou bastão) pode prender a vizinha com um gancho. A direção dos ganchos segue uma fila sorteada, então sempre há solução. */
-jogo({id:'argolas',cat:'ate',ic:'◎',nome:'Argolas presas',como:['Algumas peças estão presas pelo gancho de outra. O gancho tem a cor da peça dona dele.','Clique em uma peça que não esteja presa por nenhum gancho. Ela sai do quadro e leva os ganchos dela junto.','A partir do nível 5 aparecem também bastões, retos ou em L. Eles prendem e são presos do mesmo jeito.','Solte todas as peças.'],inicia(c){
-  const n=Math.min(celular()?13:18,[4,5,6,7,9,10,12,14,16,18][c.n-1]),pb=[0,0,0,0,.25,.3,.35,.4,.45,.5][c.n-1],W=Math.ceil(Math.sqrt(n*(1.8+pb*2.4))),ex=[0,0,.15,.2,.25,.3,.35,.4,.45,.5][c.n-1];
+/* Argolas presas: o gancho de uma peça é a trava dela e segura a peça vizinha. Peça com trava não se mexe; só as livres giram e saem.
+   A direção dos ganchos segue uma fila sorteada, então sempre há uma peça livre e o quadro sempre tem solução. */
+jogo({id:'argolas',cat:'ate',ic:'◎',nome:'Argolas presas',max:20,como:['Cada gancho é uma trava: tem a cor da peça dona e segura outra peça.','Uma peça com trava não se mexe: a argola com trava fica fechada. Quando a trava se solta, ela se abre e pode girar.','Peça que fica sem nenhuma ligação cai sozinha do quadro.','Clique numa argola livre para girá-la. Quando a abertura ficar de frente para um gancho que a segura, ela escapa dele. Livre de todos os ganchos, sai do quadro.','A partir do nível 5 aparecem bastões, retos ou em L. Um bastão livre sai com um clique.','Tire todas as peças.','São 20 níveis. Do 11 em diante há mais peças, mais bastões e mais travas em cadeia.'],inicia(c){
+  /* O número de peças também respeita a tela, para elas não ficarem pequenas demais para o dedo ou o mouse. */
+  const rem=parseFloat(getComputedStyle(document.documentElement).fontSize),px=Math.min(innerWidth*.94,innerHeight-15.5*rem,36*rem),mxW=Math.floor(px/(TOQUE||celular()?46:30));
+  const pb=[0,0,0,0,.25,.3,.35,.4,.45,.5,.5,.55,.55,.6,.6,.6,.65,.65,.7,.7][c.n-1],ex=[0,0,.15,.2,.25,.3,.35,.4,.45,.5,.5,.55,.55,.6,.6,.65,.65,.7,.7,.75][c.n-1],
+    n=Math.max(4,Math.min(Math.floor(mxW*mxW/(1.8+pb*2.4)),[4,5,6,7,9,10,12,14,16,18,20,22,24,26,28,30,32,34,36,40][c.n-1])),W=Math.ceil(Math.sqrt(n*(1.8+pb*2.4)));
   let P,onde,par;
   do{P=[];onde=new Map();par=[];const poe=cs=>{cs.forEach(([x,y])=>onde.set(x+','+y,P.length));P.push(cs);return P.length-1},livre=(x,y)=>x>=0&&y>=0&&x<W&&y<W&&!onde.has(x+','+y);
     poe([[Math.floor(W/2),Math.floor(W/2)]]);
@@ -387,14 +392,19 @@ jogo({id:'argolas',cat:'ate',ic:'◎',nome:'Argolas presas',como:['Algumas peça
   const tc=P.flat(),xs=tc.map(p=>p[0]),ys=tc.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0+1,hh=Math.max(...ys)-y0+1;
   const svg=sv('svg',{viewBox:`${x0-.08} ${y0-.08} ${w+.16} ${hh+.16}`,class:'quadro esc',style:`aspect-ratio:${w}/${hh};width:min(94vw,calc((100vh - 15.5rem)*${(w/hh).toFixed(3)}),${(36*w/hh).toFixed(2)}rem)`});
   const anel=i=>P[i].length===1;
-  /* Argola aberta em C: a abertura fica na diagonal, voltada para um lado sem ganchos. */
-  const abertura=i=>{const [x,y]=P[i][0],liga=([dx,dy])=>par.some(e=>(e.a===i&&e.cb[0]===x+dx&&e.cb[1]===y+dy)||(e.b===i&&e.ca[0]===x+dx&&e.ca[1]===y+dy));
-    const diag=[[1,1],[-1,1],[-1,-1],[1,-1]],boas=diag.filter(([a,b])=>!liga([a,0])&&!liga([0,b])),[gx,gy]=um(boas.length?boas:diag),g=Math.atan2(gy,gx),r=.27,cx=x+.5,cy=y+.5;
-    const p=t=>(cx+r*Math.cos(t)).toFixed(3)+' '+(cy+r*Math.sin(t)).toFixed(3);return`M${p(g+.6)}A${r} ${r} 0 1 1 ${p(g-.6)}`};
+  /* Ganchos: d é a dona (travada enquanto o gancho segura algo), p é a peça segura. */
   const vivo=P.map(()=>true),ret=h('div',{cl:'retorno',role:'status'});let erros=0,dicas=0,resta=n;
-  const pecas=P.map((cs,i)=>{const pts=cs.map(([x,y])=>`${x+.5},${y+.5}`).join(' ');
+  const ativo=k=>!G[k].solto&&vivo[G[k].d]&&vivo[G[k].p];
+  const travas=i=>G.map((_,k)=>k).filter(k=>G[k].d===i&&ativo(k)),seguram=i=>G.map((_,k)=>k).filter(k=>G[k].p===i&&ativo(k));
+  const lado=k=>{const [ax,ay]=G[k].cd,[bx,by]=G[k].cp;return Math.round((Math.atan2(ay-by,ax-bx)/(Math.PI/2)+4))%4};/* de que lado da peça presa está o gancho: 0 direita, 1 baixo, 2 esquerda, 3 cima */
+  const giro=P.map((_,i)=>{if(!anel(i))return 0;const ocup=new Set(G.map((_,k)=>k).filter(k=>G[k].p===i).map(lado));const op=[0,1,2,3].filter(x=>!ocup.has(x));return um(op.length?op:[0,1,2,3])});
+  const voltas=[...giro],caindo=[];
+  /* Argola com trava fica fechada (completa); sem trava, abre em C e pode girar. */
+  const forma=i=>{const [x,y]=P[i][0],cx=x+.5,cy=y+.5,R=.27,pt=t=>(cx+R*Math.cos(t)).toFixed(3)+' '+(cy+R*Math.sin(t)).toFixed(3);
+    return travas(i).length?`M${cx-R} ${cy}a${R} ${R} 0 1 0 ${2*R} 0a${R} ${R} 0 1 0 ${-2*R} 0`:`M${pt(.6)}A${R} ${R} 0 1 1 ${pt(-.6)}`};
+  const pecas=P.map((cs,i)=>{const pts=cs.map(([x,y])=>`${x+.5},${y+.5}`).join(' '),[x,y]=cs[0],cx=x+.5,cy=y+.5,R=.27,pt=t=>(cx+R*Math.cos(t)).toFixed(3)+' '+(cy+R*Math.sin(t)).toFixed(3);
     const g=sv('g',{class:'peca',stroke:cor[i],fill:cor[i],tabindex:'0',role:'button','aria-label':(anel(i)?'Argola ':'Bastão ')+(i+1)},...(anel(i)?
-      [sv('path',{d:abertura(i),fill:'none','stroke-width':.09,'stroke-linecap':'round',class:'anel marca'}),sv('circle',{cx:cs[0][0]+.5,cy:cs[0][1]+.5,r:.46,fill:'transparent',stroke:'none'})]:
+      [sv('path',{d:forma(i),fill:'none','stroke-width':.09,'stroke-linecap':'round',class:'anel marca gira',style:`transform-origin:${cx}px ${cy}px;transform:rotate(${giro[i]*90}deg)`}),sv('circle',{cx,cy,r:.46,fill:'transparent',stroke:'none'})]:
       [sv('polyline',{points:pts,fill:'none','stroke-width':.13,'stroke-linecap':'round','stroke-linejoin':'round',class:'anel marca'}),sv('polyline',{points:pts,fill:'none',stroke:'transparent','stroke-width':.85,'stroke-linecap':'round','stroke-linejoin':'round','pointer-events':'stroke'})]));
     g.onclick=()=>toca(i);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toca(i)}};return g});
   /* O gancho sai da peça dona e termina numa presilha em C que morde a borda da argola, ou abraça o bastão. */
@@ -402,15 +412,25 @@ jogo({id:'argolas',cat:'ate',ic:'◎',nome:'Argolas presas',como:['Algumas peça
     const arco=[...Array(13)].map((_,j)=>{const t=f+Math.PI/3+j*(4*Math.PI/3)/12;return(cx+R*Math.cos(t)).toFixed(3)+','+(cy+R*Math.sin(t)).toFixed(3)}).join(' ');
     return sv('g',{stroke:cor[d],fill:'none','stroke-linecap':'round','stroke-linejoin':'round','pointer-events':'none',class:'gancho'},sv('line',{x1:ax+.5+ux*s0,y1:ay+.5+uy*s0,x2:cx-ux*R,y2:cy-uy*R,'stroke-width':.1}),sv('polyline',{points:arco,'stroke-width':.09}))});
   svg.append(...pecas,...ganchos);
-  const presos=i=>G.map((e,k)=>k).filter(k=>G[k].p===i&&vivo[G[k].d]);
   const limpa=()=>svg.querySelectorAll('.nao,.dica,.bloq').forEach(e=>e.classList.remove('nao','dica','bloq'));
-  function toca(i){if(!vivo[i])return;limpa();ret.className='retorno';ret.textContent='';const pr=presos(i);
-    if(!pr.length){vivo[i]=false;resta--;pecas[i].classList.add('some');pecas[i].style.transform='scale(.4)';pecas[i].style.transformOrigin=`${P[i][0][0]+.5}px ${P[i][0][1]+.5}px`;
-      G.forEach((e,k)=>{if(e.d===i)ganchos[k].classList.add('some')});som(560+(n-resta)*15,.1);c.prog(resta===1?'Falta 1':`Faltam ${resta}`);
-      if(!resta){somCerto();c.prog('Pronto!');c.depois(()=>c.fim(1-erros*.1-dicas*.1,erros?`Você soltou as ${n} peças, com ${erros} ${erros===1?'tentativa presa':'tentativas presas'}.`:`Você soltou as ${n} peças sem nenhum engano.`),800)}}
-    else{erros++;somErro();pecas[i].classList.add('nao');pr.forEach(k=>ganchos[k].classList.add('bloq'));ret.classList.add('nao');ret.textContent=pr.length===1?'Esta peça está presa pelo gancho marcado em branco.':'Esta peça está presa pelos ganchos marcados em branco.';c.depois(()=>{if(!pecas[i].classList.contains('some'))limpa()},2200)}}
-  const dica=()=>{limpa();const i=P.findIndex((_,i)=>vivo[i]&&!presos(i).length);if(i<0)return;dicas++;pecas[i].classList.add('dica');ret.className='retorno';ret.textContent='A peça marcada em branco está solta.'};
-  c.prog(`Faltam ${n}`);c.poe(h('p',{cl:'pede'},'Clique em uma peça que esteja solta'),svg,ret,bt('Dica',dica))}});
+  const aviso2=(t,cl)=>{ret.className='retorno'+(cl?' '+cl:'');ret.textContent=t};
+  /* Depois de cada mudança: argolas sem trava se abrem, e peça que ficou sem nenhuma ligação cai sozinha do quadro. */
+  function confere(){P.forEach((_,i)=>{if(!vivo[i])return;if(anel(i))pecas[i].querySelector('.gira').setAttribute('d',forma(i));
+    if(!travas(i).length&&!seguram(i).length&&!caindo[i]){caindo[i]=1;c.depois(()=>sai(i),450)}})}
+  function solta(k){G[k].solto=true;ganchos[k].classList.add('some');confere()}
+  function sai(i){if(!vivo[i])return;caindo[i]=1;vivo[i]=false;resta--;pecas[i].classList.add('some');pecas[i].style.transform='scale(.4)';pecas[i].style.transformOrigin=`${P[i][0][0]+.5}px ${P[i][0][1]+.5}px`;
+    G.forEach((e,k)=>{if(e.d===i||e.p===i)ganchos[k].classList.add('some')});som(560+(n-resta)*15,.12);c.prog(resta===1?'Falta 1':`Faltam ${resta}`);confere();
+    if(!resta){somCerto();c.prog('Pronto!');c.depois(()=>c.fim(1-erros*.1-dicas*.1,erros?`Você soltou as ${n} peças, com ${erros} ${erros===1?'toque numa peça travada':'toques em peças travadas'}.`:`Você soltou as ${n} peças sem tocar em nenhuma travada.`),800)}}
+  function toca(i){if(!vivo[i])return;limpa();aviso2('');const tr=travas(i);
+    if(tr.length){erros++;somErro();pecas[i].classList.add('nao');tr.forEach(k=>ganchos[k].classList.add('bloq'));
+      aviso2(tr.length===1?'Esta peça está travada: o gancho dela, marcado em branco, ainda segura outra peça.':'Esta peça está travada: os ganchos dela, marcados em branco, ainda seguram outras peças.','nao');c.depois(()=>{if(vivo[i])limpa()},2400);return}
+    if(!anel(i)||!seguram(i).length)return sai(i);
+    giro[i]=(giro[i]+1)%4;voltas[i]++;const caminho=pecas[i].querySelector('.gira');caminho.style.transform=`rotate(${voltas[i]*90}deg)`;som(470,.06);
+    const k=seguram(i).find(k=>lado(k)===giro[i]);if(k==null)return;
+    c.depois(()=>{if(!vivo[i])return;solta(k);som(700,.1);if(seguram(i).length)aviso2('Escapou de um gancho! Continue girando para soltar dos outros.','ok')},300)}
+  const dica=()=>{limpa();const i=P.findIndex((_,i)=>vivo[i]&&!travas(i).length);if(i<0)return;dicas++;pecas[i].classList.add('dica');
+    aviso2(anel(i)&&seguram(i).length?'A argola marcada em branco está livre. Gire até a abertura ficar de frente para o gancho.':'A peça marcada em branco está livre. Clique nela.')};
+  c.prog(`Faltam ${n}`);c.poe(h('p',{cl:'pede'},'Clique numa peça sem trava'),svg,ret,bt('Dica',dica))}});
 
 /* ===== CÁLCULO ===== */
 function conta(n){const m=()=>{const a=rnd(2,n<5?5:9),b=rnd(2,9);return[`${a} × ${b}`,a*b]},s=(x,y)=>{const a=rnd(x,y),b=rnd(x,y);return[`${a} + ${b}`,a+b]},t=(x,y)=>{let a=rnd(x,y),b=rnd(x,y);if(a<b)[a,b]=[b,a];return[`${a} − ${b}`,a-b]},d=()=>{const b=rnd(2,9),q=rnd(2,n<8?9:15);return[`${b*q} ÷ ${b}`,q]};
@@ -460,13 +480,15 @@ jogo({id:'depois',cat:'rac',ic:'…?',nome:'O que vem depois?',como:['Há uma re
 
 /* Setas em fuga: as setas são criadas uma a uma, cada uma com o caminho livre na hora em que entra; tirando na ordem inversa, sempre há solução. */
 const TINTAS=['#1d3557','#8a2a5d','#0b6b62','#9c3416','#5a3da3','#2254a3','#35661c'];
-jogo({id:'fuga',cat:'rac',ic:'↗\ufe0e',nome:'Setas em fuga',como:['Cada seta sai do quadro andando para a frente, na direção da ponta.','Clique em uma seta que tenha o caminho livre até a borda. Se outra seta estiver no caminho, ela não sai.','Tire todas as setas do quadro.'],inicia(c){
-  const N=Math.min(celular()?9:13,[5,6,6,7,8,9,10,11,12,13][c.n-1]),mx=[3,3,4,4,4,5,5,5,6,6][c.n-1],den=(l,q)=>l>=0&&q>=0&&l<N&&q<N;
+jogo({id:'fuga',cat:'rac',ic:'↗\ufe0e',nome:'Setas em fuga',max:20,como:['Cada seta sai do quadro andando para a frente, na direção da ponta.','Clique em uma seta que tenha o caminho livre até a borda. Se outra seta estiver no caminho, ela não sai.','Tire todas as setas do quadro.','São 20 níveis. Do 11 em diante as setas ficam mais longas e com mais curvas.'],inicia(c){
+  /* O tamanho do quadro também respeita a tela, para os pontos não ficarem pequenos demais para o dedo ou o mouse. */
+  const rem=parseFloat(getComputedStyle(document.documentElement).fontSize),px=Math.min(innerWidth*.94,innerHeight-15.5*rem,36*rem);
+  const N=Math.min(Math.max(5,Math.floor(px/(TOQUE||celular()?34:24))),[5,6,6,7,8,9,10,11,12,13,13,14,14,15,15,16,16,17,17,18][c.n-1]),mx=[3,3,4,4,4,5,5,5,6,6,6,7,7,7,8,8,8,9,9,10][c.n-1],reta=c.n>10?.3:.55,den=(l,q)=>l>=0&&q>=0&&l<N&&q<N;
   let oc,A;
   const raio=a=>{const [l,q]=a.p.at(-1),r=[];let i=l+a.d[0],j=q+a.d[1];while(den(i,j)){r.push(i*N+j);i+=a.d[0];j+=a.d[1]}return r};
   do{oc=Array(N*N).fill(-1);A=[];
     for(let t=0;t<N*N*30;t++){const s=rnd(0,N*N-1);if(oc[s]>=0)continue;const p=[[Math.floor(s/N),s%N]],L=rnd(2,mx);let d=um(DIR4);
-      while(p.length<L){const [l,q]=p.at(-1),op=DIR4.filter(([a,b])=>den(l+a,q+b)&&oc[(l+a)*N+q+b]<0&&!p.some(x=>x[0]===l+a&&x[1]===q+b));if(!op.length)break;d=op.includes(d)&&Math.random()<.55?d:um(op);p.push([l+d[0],q+d[1]])}
+      while(p.length<L){const [l,q]=p.at(-1),op=DIR4.filter(([a,b])=>den(l+a,q+b)&&oc[(l+a)*N+q+b]<0&&!p.some(x=>x[0]===l+a&&x[1]===q+b));if(!op.length)break;d=op.includes(d)&&Math.random()<reta?d:um(op);p.push([l+d[0],q+d[1]])}
       if(p.length<2)continue;const [l1,q1]=p.at(-1),[l0,q0]=p.at(-2),a={p,d:[l1-l0,q1-q0]};
       if(raio(a).every(k=>oc[k]<0&&!p.some(x=>x[0]*N+x[1]===k))){p.forEach(x=>oc[x[0]*N+x[1]]=A.length);A.push(a)}}
   }while(A.length<Math.min(4,N));
@@ -480,8 +502,17 @@ jogo({id:'fuga',cat:'rac',ic:'↗\ufe0e',nome:'Setas em fuga',como:['Cada seta s
     a.g.onclick=()=>toca(i);a.g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toca(i)}};svg.append(a.g)});
   const limpa=()=>svg.querySelectorAll('.nao,.dica,.bloq').forEach(e=>e.classList.remove('nao','dica','bloq'));
   const livre=a=>!a.fora&&raio(a).every(k=>oc[k]<0);
+  /* A seta sai como uma cobra: a ponta segue em frente e o corpo passa pelos mesmos pontos, fazendo as curvas, até sumir pela borda. */
+  function anda(a){const ex=[...a.p];let [l,q]=a.p.at(-1);for(let k=0;k<=N+a.p.length;k++){l+=a.d[0];q+=a.d[1];ex.push([l,q])}
+    const L=a.p.length,fimS=Math.min(ex.length-L,L+raio(a).length+.6),linha=a.g.querySelector('.marca'),tri=a.g.querySelector('polygon');a.g.style.pointerEvents='none';a.g.querySelectorAll('polyline')[1].remove();
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return a.g.classList.add('some');
+    const em=u=>{const i=Math.min(Math.floor(u),ex.length-2),f=u-i;return[ex[i][1]+.5+(ex[i+1][1]-ex[i][1])*f,ex[i][0]+.5+(ex[i+1][0]-ex[i][0])*f]};
+    const t0=performance.now();
+    (function passo(t){if(!c.vivo)return;const s=Math.min(Math.max(0,t-t0)*.01,fimS),pts=[em(s)];for(let k=Math.floor(s)+1;k<s+L-1;k++)pts.push([ex[k][1]+.5,ex[k][0]+.5]);pts.push(em(s+L-1));
+      linha.setAttribute('points',pts.map(p=>p[0].toFixed(3)+','+p[1].toFixed(3)).join(' '));tri.setAttribute('transform',`translate(${(a.d[1]*s).toFixed(3)},${(a.d[0]*s).toFixed(3)})`);
+      if(s<fimS)requestAnimationFrame(passo);else a.g.classList.add('some')})(t0)}
   function toca(i){const a=A[i];if(a.fora)return;limpa();ret.className='retorno';ret.textContent='';const b=raio(a).find(k=>oc[k]>=0);
-    if(b==null){a.fora=true;resta--;a.p.forEach(x=>oc[x[0]*N+x[1]]=-1);a.g.style.transform=`translate(${a.d[1]*N}px,${a.d[0]*N}px)`;a.g.classList.add('some');som(500+(A.length-resta)*12,.1);
+    if(b==null){a.fora=true;resta--;a.p.forEach(x=>oc[x[0]*N+x[1]]=-1);anda(a);som(500+(A.length-resta)*12,.1);
       c.prog(resta===1?'1 seta':`Faltam ${resta}`);if(!resta){somCerto();c.prog('Pronto!');c.depois(()=>c.fim(1-erros*.1-dicas*.1,erros?`Você tirou as ${A.length} setas, com ${erros} ${erros===1?'seta bloqueada':'setas bloqueadas'}.`:`Você tirou as ${A.length} setas sem nenhum bloqueio.`),800)}}
     else{erros++;somErro();a.g.classList.add('nao');A[oc[b]].g.classList.add('bloq');ret.classList.add('nao');ret.textContent='Esta seta está bloqueada pela seta marcada em amarelo.';c.depois(()=>{if(!a.fora)limpa()},2200)}}
   const dica=()=>{limpa();const a=A.find(livre);if(!a)return;dicas++;a.g.classList.add('dica');ret.className='retorno';ret.textContent='A seta marcada em amarelo tem o caminho livre.'};
