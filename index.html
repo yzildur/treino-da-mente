@@ -156,6 +156,15 @@ input[type=text]{font:inherit;padding:.45rem .7rem;border:2px solid var(--linha)
 .treme{animation:t .3s}@keyframes t{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 @media (prefers-reduced-motion:reduce){.treme{animation:none}}
 
+/* Escreva certo */
+.palavra{font-size:clamp(1.7rem,8.5vw,3.2rem);font-weight:700;line-height:1.3}
+.lac{display:inline-block;min-width:1.6em;border-bottom:.12em solid var(--cor);color:var(--certo);text-align:center;margin:0 .06em}.lac.cheia{min-width:0;border-color:var(--certo)}
+.acento{display:flex;flex-wrap:nowrap;gap:.25rem;justify-content:center;align-items:center}
+.acento .letra{height:max(3.2rem,var(--v));font-size:calc(var(--v)*.78)}.acento .letra:disabled{opacity:.55}.acento .letra.certa{background:var(--certo);opacity:1}.acento .letra.errada{background:var(--erro);opacity:1}
+.acento .cons{width:var(--v);text-align:center;font-size:calc(var(--v)*.78);font-weight:700}.acento .esp{width:calc(var(--v)*.4)}
+.sentido{color:var(--suave);font-size:1.1rem}
+.regra{max-width:40rem;font-size:1.1rem}.regra.com{background:#fffbe8;border:2px solid #d9c77c;border-radius:.6rem;padding:.6rem 1rem}
+/* fim de Escreva certo */
 /* iPhone, iPad e outras telas de toque */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -372,7 +381,7 @@ function ajustes(){const nome=h('input',{type:'text',id:'nome',maxlength:'20',va
   const s=h('div',{cl:'linha'},[['Ligado',true],['Desligado',false]].map(([t,v])=>bt(t,()=>{D.som=v;salva();ajustes();somCerto()},D.som===v?'lig':'')));
   tela(null,barra(null,'Ajustes'),h('main',{cl:'area',css:'justify-content:flex-start'},h('div',{cl:'cartaz'},
     h('div',{cl:'campo'},h('label',{for:'nome'},'Nome de quem joga'),nome),h('div',{cl:'campo'},'Tamanho da letra',l),h('div',{cl:'campo'},'Som',s),
-    h('div',{cl:'campo'},'Recomeçar do zero',bt('Apagar progresso',()=>janela('Apagar todo o progresso?',['Os níveis e o histórico serão apagados. Não dá para desfazer.'],[['Não apagar',null,'forte'],['Apagar',()=>{D.nivel={};D.ok={};D.hist=[];D.dia=null;D.pac=null;salva();inicio()}]]))),
+    h('div',{cl:'campo'},'Recomeçar do zero',bt('Apagar progresso',()=>janela('Apagar todo o progresso?',['Os níveis e o histórico serão apagados. Não dá para desfazer.'],[['Não apagar',null,'forte'],['Apagar',()=>{D.nivel={};D.ok={};D.orto=[];D.hist=[];D.dia=null;D.pac=null;salva();inicio()}]]))),
     h('div',{cl:'linha'},bt('Pronto',inicio,'forte grande')))))}
 
 /* Perguntas com alternativas: sem limite de tempo; no erro, mostra a resposta e espera. */
@@ -728,6 +737,176 @@ jogo({id:'proverbios',cat:'lin',ic:'💬',nome:'Complete o ditado',como:['Leia o
     return{pede:'Como termina este ditado?',cl:'txt',corpo:h('div',{cl:'enun'},p[0]+' …'),ops:mistura([{h:p[1],ok:true},...o.map(x=>({h:x[1]}))]),exp:`${p[0]} ${p[1]}.`}})}});
 jogo({id:'gerais',cat:'lin',ic:'🌎',nome:'Perguntas gerais',como:['Responda a perguntas sobre assuntos variados. A cada nível elas ficam mais difíceis.','Se errar, a resposta certa aparece.'],inicia(c){const l=amostra(faixa(PERG,c.n),8);perguntas(c,8,i=>{const p=l[i];
   return{pede:'Pergunta',cl:'txt',corpo:h('div',{cl:'enun'},p[0]),ops:mistura([{h:p[1],ok:true},...amostra(p.slice(2),c.n<4?2:3).map(x=>({h:x}))]),exp:`A resposta é: ${p[1]}.`}})}});
+
+/* ===== ESCREVA CERTO (ortografia) =====
+   10 temas de 5 níveis. Em cada nível, os itens são separados por | e têm: texto # regra # sentido (opcional).
+   Texto com {certa/errada} é lacuna; {certa} sozinha usa as opções do começo do nível, entre @. Sem chaves, é pergunta de acento.
+   A regra é uma chave de ORTOREG ou a própria explicação. Níveis 46 a 50: ORTOPAR (certa/errada) e itens dos outros temas. */
+const ORTOREG={
+ mem:'Aqui não há regra simples. Vale guardar a escrita da palavra.',
+ dx:'Depois de ditongo (duas vogais na mesma sílaba), em geral se usa X: caixa, peixe, frouxo.',
+ en:'Depois de EN no começo da palavra, em geral se usa X: enxada, enxergar. Exceção: palavras que vêm de outras com CH, como encher.',
+ enc:'Vem de uma palavra com CH e mantém o CH: cheio, encher, enchente; charco, encharcar.',
+ me:'Depois de ME no começo da palavra, em geral se usa X: mexer, mexerica. Exceção: mecha de cabelo.',
+ ind:'Palavras de origem indígena ou africana costumam ter X: abacaxi, orixá.',
+ ox:'A última sílaba é a mais forte. Leva acento quando a palavra termina em A, E, O, EM ou ENS: sofá, café, armazém.',
+ oxn:'A última sílaba é a mais forte, mas a palavra não termina em A, E, O, EM nem ENS. Por isso não tem acento: caju, feliz.',
+ par:'A penúltima sílaba é a mais forte. Leva acento quando a palavra termina em L, N, R, X, PS, I, U, UM, Ã ou ÃO: fácil, táxi, álbum.',
+ pard:'A penúltima sílaba é a mais forte e a palavra termina em duas vogais juntas: história, água, série.',
+ parn:'A penúltima sílaba é a mais forte e a palavra termina em A, E, O, EM ou ENS. Por isso não tem acento: mesa, jovem, itens.',
+ pro:'A antepenúltima sílaba é a mais forte. Todas as palavras assim têm acento: lâmpada, médico.',
+ ez:'Nomes de qualidade que vêm de um adjetivo terminam em EZ ou EZA, com Z: belo, beleza; rico, riqueza.',
+ es:'Nacionalidades e títulos femininos terminam em ESA, com S: portuguesa, princesa.',
+ oso:'As terminações OSO e OSA se escrevem com S: gostoso, cheirosa.',
+ dis:'Depois de ditongo, o som de Z se escreve com S: coisa, lousa, causa.',
+ vog:'Entre duas vogais, o S tem som de Z: casa, mesa. Vale guardar quais palavras têm S.',
+ izar:'O verbo leva IZAR, com Z, quando a palavra de origem não tem S: atual, atualizar; órgão, organizar.',
+ isar:'A palavra de origem já tem S, e o verbo mantém o S: análise, analisar; aviso, avisar.',
+ ced:'Palavras de origem árabe, indígena ou africana costumam ter Ç: açúcar, paçoca, caçula.',
+ sc:'Esta se escreve com SC, como nascer, crescer e piscina. Vale guardar.',
+ nder:'Verbos terminados em NDER ou NDIR formam nomes com S: pretender, pretensão; expandir, expansão.',
+ mitir:'Verbos em MITIR, PRIMIR, GREDIR, CEDER e CUTIR formam nomes com SS: permitir, permissão; discutir, discussão.',
+ ter:'Verbos da família de TER formam nomes com Ç: reter, retenção; deter, detenção.',
+ agem:'Nomes terminados em AGEM, IGEM e UGEM têm G: viagem, origem, ferrugem. Exceções: pajem e lambujem.',
+ agio:'Palavras terminadas em ÁGIO, ÉGIO, ÍGIO, ÓGIO e ÚGIO têm G: colégio, relógio, refúgio.',
+ jfam:'A palavra de origem tem J, e a família mantém: laranja, laranjeira; loja, lojista.',
+ jind:'Palavras de origem indígena ou africana costumam ter J: jiboia, pajé, canjica.',
+ ei:'Na fala, E e I se confundem quando a sílaba é fraca. Vale guardar a escrita da palavra.',
+ uir:'Verbos terminados em UIR e AIR têm I na forma de "ele": possuir, possui; cair, cai.',
+ oar:'Verbos terminados em UAR e OAR têm E nesta forma: continuar, continue; perdoar, perdoe.',
+ dio:'ÉI, ÓI e ÉU com som aberto têm acento quando estão na última sílaba: papéis, herói, chapéu.',
+ dip:'EI e OI com som aberto não têm mais acento quando estão na penúltima sílaba: ideia, jiboia, heroico.',
+ dfe:'EI, EU, OI e OU com som fechado não têm acento: museu, depois, cadeira.',
+ hi:'O I ou o U forte, sozinho na sílaba ou só com S, depois de outra vogal, tem acento: saída, saúde, país.',
+ hin:'Antes de NH, o I não leva acento: rainha, moinho.',
+ hic:'O I ou o U está na mesma sílaba de outra letra que não é S. Por isso não tem acento: juiz, ruim, cair.',
+ hid:'Depois de ditongo, na penúltima sílaba, o I e o U não têm mais acento: feiura, bocaiuva.',
+ hif:'Depois de ditongo, o I e o U têm acento quando estão na última sílaba: Piauí, tuiuiú.',
+ hoo:'OO e EEM não têm mais acento: voo, enjoo, leem, veem.',
+ exf:'EX costuma dar ideia de "para fora": externo, exportar, exposição.',
+ exz:'No começo da palavra, E com som de Z depois dele e antes de vogal quase sempre leva X: exame, exato, exemplo.',
+ mau:'MAU é o contrário de BOM. MAL é o contrário de BEM.',
+ mas:'MAS indica oposição, como "porém". MAIS indica quantidade e é o contrário de MENOS.',
+ ha:'HÁ indica tempo que já passou ou algo que existe. A indica tempo que ainda vem ou distância.',
+ onde:'ONDE é o lugar em que algo está. AONDE é o lugar para o qual se vai.',
+ cerca:'CERCA DE é "mais ou menos". ACERCA DE é "sobre". HÁ CERCA DE é "faz mais ou menos", com tempo que já passou.',
+ fim:'A FIM DE indica vontade ou finalidade. AFIM, junto, quer dizer parecido.',
+ enco:'AO ENCONTRO DE é a favor, na mesma direção. DE ENCONTRO A é contra, em choque.',
+ senao:'SENÃO é "caso contrário". SE NÃO é "caso não".',
+ sess:'SESSÃO é reunião ou espetáculo. SEÇÃO é parte ou setor. CESSÃO é o ato de ceder.',
+ conc:'CONSERTO é reparo. CONCERTO é apresentação musical.',
+ comp:'COMPRIMENTO é medida. CUMPRIMENTO é saudação.',
+ cav:'CAVALEIRO anda a cavalo. CAVALHEIRO é o homem gentil.',
+ ace:'ACENTO é o sinal da escrita. ASSENTO é o lugar de sentar.',
+ via:'VIAGEM, com G, é o passeio. VIAJEM, com J, é do verbo viajar.',
+ rati:'RATIFICAR é confirmar. RETIFICAR é corrigir.',
+ emi:'IMINENTE é o que está para acontecer. EMINENTE é importante, respeitado.',
+ fla:'FLAGRANTE é o momento em que algo é visto acontecendo. FRAGRANTE é perfumado.',
+ infl:'INFRINGIR é desrespeitar uma regra. INFLIGIR é aplicar um castigo.',
+ traf:'TRÁFEGO é movimento de veículos. TRÁFICO é comércio ilegal.',
+ mand:'MANDATO é o período de um cargo eleito. MANDADO é uma ordem do juiz.',
+ pq:'POR QUE: perguntas, ou "por que motivo". PORQUE: respostas, igual a "pois". POR QUÊ: no fim da frase. O PORQUÊ: igual a "o motivo".',
+ hig:'O prefixo termina com a mesma vogal que começa a outra palavra. Nesse caso há hífen: micro-ondas, contra-ataque.',
+ hdi:'O prefixo termina em uma vogal e a outra palavra começa com vogal diferente. Escreve-se junto: autoescola, extraoficial.',
+ hrs:'Depois de prefixo terminado em vogal, o R ou o S dobra e tudo fica junto: antissocial, autorretrato.',
+ hh:'Antes de H há hífen: super-homem, anti-higiênico.',
+ hcomp:'Duas palavras que se unem para dar nome a algo, sem DE nem A no meio, em geral têm hífen: guarda-chuva, segunda-feira.',
+ hlig:'Expressões com DE, DA ou A no meio, em geral, não têm hífen: fim de semana, dia a dia.',
+ hagl:'Aqui já não se percebem duas palavras separadas, e tudo se escreve junto: girassol, paraquedas, pontapé.',
+ hbic:'Nomes de plantas e de animais formados por mais de uma palavra têm hífen: bem-te-vi, couve-flor.',
+ hsem:'RECÉM, EX, VICE, SEM, ALÉM, PRÉ e PÓS são sempre seguidos de hífen: recém-nascido, ex-marido.',
+ hrr:'O prefixo termina em R e a outra palavra também começa com R. Nesse caso há hífen: super-resistente.',
+ hcv:'O prefixo termina em R e a outra palavra começa com vogal. Escreve-se junto: hiperativo.',
+ hre:'Os prefixos CO e RE se juntam sem hífen, mesmo com vogal repetida: cooperar, reeleição.'};
+const ORTO=[
+['X ou CH',
+ '@x/ch@cai{x}a#dx|pei{x}e#dx|amei{x}a#dx|fai{x}a#dx|bai{x}o#dx|{ch}ave#mem|{ch}uva#mem|{ch}inelo#mem|mo{ch}ila#mem|{ch}uveiro#mem|{x}ícara#mem|li{x}o#mem',
+ '@x/ch@en{x}ada#en|en{x}ugar#en|en{x}ergar#en|en{x}ame#en|me{x}er#me|me{x}erica#me|me{x}ilhão#me|en{ch}er#enc|en{ch}ente#enc|{x}arope#mem|{ch}urrasco#mem|cai{x}ote#dx',
+ '@x/ch@abaca{x}i#ind|{x}ará#ind|ori{x}á#ind|frou{x}o#dx|trou{x}a#dx|en{x}oval#en|en{ch}arcar#enc|fa{ch}ada#mem|ca{ch}imbo#mem|col{ch}ão#mem|engra{x}ar#A família mantém a letra: graxa, engraxar, engraxate.|lagarti{x}a#mem',
+ '@x/ch@en{x}urrada#en|en{x}aqueca#en|en{ch}ova#Enchova é uma exceção: tem CH mesmo depois de EN.|me{ch}a#Mecha é a exceção: depois de ME, quase todas têm X, como mexer.#tufo de cabelo|gua{ch}e#Guache é uma exceção: tem CH mesmo depois de ditongo.|quei{x}o#dx|rou{x}inol#dx|encai{x}ar#dx|ca{ch}oeira#mem|fle{ch}a#mem|{x}ampu#mem|mur{ch}o#mem',
+ '@x/ch@ta{x}a#Taxa, com X, é valor cobrado. Tacha, com CH, é um preguinho.#valor cobrado por um serviço|ta{ch}a#Tacha, com CH, é um preguinho. Taxa, com X, é valor cobrado.#preguinho de cabeça chata|{ch}á#Chá, com CH, é a bebida. Xá, com X, era o soberano da Pérsia.#bebida quente de ervas|{x}á#Xá, com X, era o soberano da Pérsia. Chá, com CH, é a bebida.#antigo soberano da Pérsia|co{ch}o#Cocho, com CH, é onde o gado come. Coxo, com X, é quem manca.#vasilha em que o gado come|co{x}o#Coxo, com X, é quem manca. Cocho, com CH, é onde o gado come.#quem manca|{ch}eque#Cheque, com CH, é do banco. Xeque, com X, é do jogo de xadrez.#ordem de pagamento do banco|{x}eque#Xeque, com X, é do jogo de xadrez. Cheque, com CH, é do banco.#ataque ao rei no xadrez|recau{ch}utar#Recauchutar é uma exceção: tem CH mesmo depois de ditongo.#reformar o pneu|en{x}ovalhar#en#sujar, amarrotar|{x}enofobia#mem#aversão a estrangeiros|bre{ch}a#mem#fenda, abertura'],
+['Acentos',
+ 'café#ox|sofá#ox|jacaré#ox|cipó#ox|armazém#ox|parabéns#ox|caju#oxn|urubu#oxn|mesa#parn|janela#parn|sapato#parn|lâmpada#pro|árvore#pro',
+ 'fácil#par|açúcar#par|lápis#par|táxi#par|útil#par|caráter#par|móvel#par|vírus#par|feliz#oxn|papel#oxn|cantor#oxn|abacaxi#oxn|jovem#parn',
+ 'médico#pro#profissional da saúde|música#pro#o que se canta ou se toca|xícara#pro|fósforo#pro|óculos#pro|história#pard#narrativa|água#pard#o que se bebe quando há sede|família#pard|colégio#pard|relógio#pard|cadeira#parn|cozinha#parn|telefone#parn',
+ 'sábia#pard#mulher que sabe muito|sabiá#ox#pássaro que canta|secretária#pard#pessoa que trabalha no escritório|secretaria#parn#local de atendimento da escola|fábrica#pro#lugar onde se fazem produtos|fabrica#parn#ele produz, ele faz|número#pro#1, 2 ou 3, por exemplo|público#pro#quem assiste ao espetáculo|cálculo#pro#conta de matemática|trânsito#pro#movimento dos carros|dúvida#pro#incerteza|coco#parn#fruto do coqueiro|caqui#oxn#fruta alaranjada|cáqui#par#cor de barro, usada em fardas',
+ 'rubrica#parn#assinatura curta|recorde#parn|ibero#parn#da região de Portugal e Espanha|gratuito#Em gra-TUI-to, a sílaba forte é TUI, com ditongo. Não há acento.|ínterim#pro#intervalo de tempo|hífen#par|hifens#Hífen tem acento, mas hifens não: as terminadas em ENS com a penúltima forte não levam.|item#parn|itens#parn|álbum#par|bíceps#par|ímã#par|tórax#par|ruim#oxn|condor#oxn'],
+['S, Z, SS, Ç e SC',
+ '@s/z@bele{z}a#ez|rique{z}a#ez|pobre{z}a#ez|limpe{z}a#ez|gosto{s}o#oso|cheiro{s}a#oso|carinho{s}o#oso|coi{s}a#dis|lou{s}a#dis|ca{s}a#vog|me{s}a#vog|a{z}ul#mem|bu{z}ina#mem',
+ '@s/z@portugue{s}a#es|prince{s}a#es|france{s}a#es|japone{s}a#es|triste{z}a#ez|certe{z}a#ez|atuali{z}ar#izar|organi{z}ar#izar|anali{s}ar#isar|avi{s}ar#isar|pesqui{s}ar#isar|cau{s}a#dis|ca{s}inha#Casa já tem S, e o diminutivo mantém: casinha.|flor{z}inha#Flor não tem S, então entra o Z no diminutivo: florzinha.',
+ '@ss/ç@pá{ss}aro#mem|pê{ss}ego#mem|o{ss}o#mem|profe{ss}or#mem|cabe{ç}a#mem|cora{ç}ão#mem|a{ç}úcar#ced|pa{ç}oca#ced|ca{ç}ula#ced|mi{ç}anga#ced|po{ç}o#Poço, com Ç, é o buraco. Posso, com SS, é do verbo poder.#buraco de onde se tira água|pa{ss}eio#mem|pre{ss}a#mem#urgência',
+ '@sc/c@na{sc}er#sc|cre{sc}er#sc|pi{sc}ina#sc|de{sc}er#sc|adole{sc}ente#sc|di{sc}iplina#sc|fa{sc}inar#sc|fluore{sc}ente#sc|di{sc}ípulo#sc|con{sc}iência#sc|do{c}ente#Docente tem só C.#professor|inde{c}ente#Vem de decente, só com C.|re{c}ente#Recente tem só C.|coin{c}idência#Coincidência tem só C.',
+ '@s/ss/ç@preten{s}ão#nder|compreen{s}ão#nder|expan{s}ão#nder|suspen{s}ão#nder|permi{ss}ão#mitir|agre{ss}ão#mitir|impre{ss}ão#mitir|conce{ss}ão#mitir|discu{ss}ão#mitir|reten{ç}ão#ter|deten{ç}ão#ter|aten{ç}ão#Atenção é da família de atento: o T vira Ç.|inten{ç}ão#Intenção é da família de intento: o T vira Ç.'],
+['G ou J, E ou I',
+ '@g/j@via{g}em#agem#passeio, ida a outro lugar|gara{g}em#agem|cora{g}em#agem|ferru{g}em#agem|reló{g}io#agio|colé{g}io#agio|laran{j}eira#jfam|lo{j}ista#jfam|{g}elo#mem|{j}eito#mem|ho{j}e#mem|{j}iló#jind|{g}irafa#mem',
+ '@g/j@ori{g}em#agem|verti{g}em#agem|ima{g}em#agem|ti{g}ela#mem|berin{j}ela#mem|can{j}ica#jind|{j}iboia#jind|pa{j}é#jind|cere{j}eira#A palavra de origem tem J, e a família mantém: cereja, cerejeira.|refú{g}io#agio|ma{j}estade#mem|su{j}eira#A palavra de origem tem J, e a família mantém: sujo, sujeira.|gor{j}eta#mem|{g}engibre#mem',
+ '@e/i@crân{i}o#ei|pát{i}o#ei|pr{i}vilégio#ei|cad{e}ado#ei|pr{e}guiça#ei|{e}mpecilho#ei#aquilo que atrapalha|c{e}noura#ei|p{e}riquito#ei|d{i}sfarçar#ei|camp{e}ão#ei|lamp{i}ão#ei|v{e}ado#ei#animal de galhadas',
+ '@e/i@ele possu{i}#uir|ele contribu{i}#uir|ele distribu{i}#uir|ele conclu{i}#uir|que ele continu{e}#oar|que ele perdo{e}#oar|que ele abenço{e}#oar|irr{e}quieto#ei#que não para quieto|conf{e}ssionário#Vem de confessar: confessionário.|pal{e}tó#ei|cas{i}mira#ei#tecido de lã fina|cr{i}oulo#ei|d{i}gladiar#ei#lutar, combater|d{i}lapidar#ei#gastar sem controle',
+ '@e/i@d{e}scrição#Descrição vem de descrever. Discrição é de quem é discreto.#ato de descrever|d{i}scrição#Discrição é de quem é discreto. Descrição vem de descrever.#qualidade de quem é discreto|{e}migrar#Emigrar é sair do país. Imigrar é entrar em outro.#sair do próprio país|{i}migrar#Imigrar é entrar em outro país. Emigrar é sair do próprio.#entrar em outro país para morar|d{e}ferir#Deferir é aprovar. Diferir é ser diferente.#aprovar um pedido|d{i}ferir#Diferir é ser diferente. Deferir é aprovar.#ser diferente|pa{j/g}em#Pajem é uma exceção: quase todos os nomes em AGEM têm G.#menino que leva as alianças|lambu{j/g}em#Lambujem é uma exceção: quase todos os nomes em UGEM têm G.#vantagem, agrado a mais|que eles via{j/g}em#via|ultra{j/g}e#mem#ofensa grave|tra{j/g}e#mem|mon{g/j}e#mem|h{e}rege#ei#quem contraria a religião'],
+['Ditongos',
+ 'chapéu#dio|herói#dio|céu#dio|papéis#dio|anéis#dio|troféu#dio|ideia#dip|geleia#dip|boia#dip|joia#dip|museu#dfe|cadeira#dfe|biscoito#dfe',
+ 'pastéis#dio|lençóis#dio|caracóis#dio|véu#dio|réu#dio|plateia#dip|assembleia#dip|jiboia#dip|colmeia#dip|europeia#dip|judeu#dfe|depois#dfe|degrau#O ditongo AU não leva acento no fim da palavra: degrau, bacalhau.',
+ 'hotéis#dio|faróis#dio|girassóis#dio|fiéis#dio|fogaréu#dio|heroico#dip|paranoico#dip|asteroide#dip|proteico#dip|estreia#dip|onomatopeia#dip|epopeia#dip|azaleia#dip',
+ 'ciência#pard|sério#pard|gênio#pard|ânsia#pard|régua#pard|tábua#pard|mágoa#pard#tristeza, ressentimento|série#pard|cárie#pard|espécie#pard|lírio#pard|tesoura#dfe|peixeiro#dfe|madeira#dfe',
+ 'ele constrói#dio|eles constroem#A palavra termina em EM e a penúltima sílaba é a mais forte. Por isso não tem acento.|mausoléu#dio|centopeia#dip|odisseia#dip|ureia#dip|apoio#OI na penúltima sílaba não tem acento: apoio, comboio.|destróier#par#navio de guerra|gêiser#par#jato de água quente da terra|ilhéu#dio#quem nasce em ilha|carretéis#dio|aluguéis#dio|intuito#Em in-TUI-to, a sílaba forte é TUI, com ditongo. Não há acento.#intenção'],
+['Hiatos',
+ 'saúde#hi|saída#hi|baú#hi|país#hi#Brasil, por exemplo|viúva#hi|egoísta#hi|faísca#hi|rainha#hin|moinho#hin|juiz#hic|raiz#hic|voo#hoo',
+ 'raízes#hi|juízes#hi|ruína#hi|ciúme#hi|miúdo#hi|cafeína#hi|campainha#hin|tainha#hin|cair#hic|sair#hic|enjoo#hoo|eles leem#hoo|eles creem#hoo',
+ 'paraíso#hi|açaí#hi|juízo#hi|prejuízo#hi|gaúcho#hi|balaústre#hi|ruim#hic|caindo#hic|saindo#hic|ventoinha#hin|bainha#hin|eles veem#hoo|eu perdoo#hoo',
+ 'feiura#hid|bocaiuva#hid#tipo de palmeira|baiuca#hid#taberna, casa pequena|Piauí#hif|tuiuiú#hif#ave do Pantanal|ele proíbe#hi|ele reúne#hi|heroína#hi|traíra#hi#peixe de rio|distribuir#hic|eu abençoo#hoo|eles releem#hoo|egoísmo#hi',
+ 'pais#Pais, de pai e mãe, tem uma sílaba só. País, de nação, tem duas: pa-ís.#o pai e a mãe|baía#hi#entrada do mar na costa|saía#Eu saía, do verbo sair, tem acento. A saia, de vestir, não tem.#antigamente eu ___ cedo|saia#A saia, de vestir, não tem acento. Eu saía, do verbo sair, tem.#roupa|caí#hi#ontem eu levei um tombo|ele cai#Ele cai tem uma sílaba só e não tem acento. Eu caí tem duas: ca-í.|eles têm#Ele tem, sem acento. Eles têm, com acento.|eles vêm#Ele vem, sem acento. Eles vêm, com acento.#verbo vir|ele mantém#ox|ontem ele pôde#Pôde, no passado, tem acento. Pode, no presente, não tem.|pôr#O verbo pôr tem acento para não se confundir com a palavra por.#colocar|xiita#Quando o I vem depois de outro I, não há acento: xiita.#grupo religioso muçulmano'],
+['S ou X e palavras difíceis',
+ '@s/x@e{s}cola#mem|e{x}plicar#mem|e{x}periência#mem|e{s}tranho#mem|e{s}trela#mem|e{x}terno#exf#do lado de fora|e{x}portar#exf|e{s}pelho#mem|e{x}cursão#exf|e{s}quina#mem|e{x}posição#exf|e{s}piga#mem',
+ '@s/x/z@e{x}ame#exz|e{x}ato#exz|e{x}emplo#exz|e{x}ercício#exz|e{x}istir#exz|e{x}agero#exz|e{s}ôfago#Esôfago é uma exceção: tem S.|te{s}oura#dis|de{z}embro#mem|va{z}io#mem|vi{z}inho#mem|atra{s}ado#Vem de trás, com S: atrasado.',
+ '@s/x@e{s}pontâneo#mem#natural, voluntário|e{s}cusar#mem#desculpar|e{s}cusável#mem#que se pode perdoar|e{s}plêndido#mem|e{x}traordinário#EXTRA se escreve com X: extraordinário, extravagante.|e{x}trovertido#exf|e{s}tender#Estender tem S, mas extensão tem X.|e{x}tensão#Extensão tem X, mas estender tem S.|mi{s}to#mem|te{x}to#mem|e{s}gotar#mem|e{x}pectativa#mem|e{s}pectador#mem#quem assiste',
+ 'd{i/e}senteria#ei#infecção do intestino|mendi{go/ngo}#mem|morta{de/nde}la#mem|asteri{sco/stico}#mem#o sinal *|cabel{eir/er}eiro#Vem de cabeleira: cabeleireiro.|eng{o/u}lir#mem|b{u/o}eiro#mem|salsi{ch/x}a#mem|so{b/mb}rancelha#mem|met{eo/e}rologia#Vem de meteoro: meteorologia.#estudo do tempo|praz{e/ei}roso#Vem de prazer: prazeroso.|super{s/ss}tição#mem|cader{n/m}eta#mem',
+ 'benefic{ente/iente}#mem#que ajuda os necessitados|re{i/in}vindicar#mem#exigir um direito|ascen{s/ç}ão#Vem de ascender: verbos em NDER formam nomes com S.#subida|ob{c/s}ecado#Obcecado tem C, mas obsessão tem S.|ob{s/c}essão#Obsessão tem S, mas obcecado tem C.|e{xc/ss}eção#Exceção tem XC no começo e Ç no fim.|preten{s/c}ioso#Vem de pretensão, com S.|catequi{z/s}ar#Catequese tem S, mas catequizar tem Z.|parali{s/z}ar#Vem de paralisia, com S: paralisar.|su{sc/c}etível#sc#sujeito a algo|can{s/ç}aço#Vem de cansar, com S: cansaço.|ma{ç/ss}ante#mem#que cansa, entediante'],
+['Palavras que se confundem',
+ 'Ele dormiu {mal/mau} esta noite.#mau|O lobo {mau/mal} assustou a menina.#mau|Hoje acordei de {mau/mal} humor.#mau|Ela passou {mal/mau} depois do almoço.#mau|Não faça {mal/mau} aos animais.#mau|Foi um {mau/mal} negócio.#mau|Quero {mais/mas} café, por favor.#mas|Gosto de doce, {mas/mais} prefiro salgado.#mas|Choveu, {mas/mais} fomos passear.#mas|Ela é a {mais/mas} alta da família.#mas|Preciso de {mais/mas} tempo.#mas',
+ 'Moro aqui {há/a} dez anos.#ha|Daqui {a/há} pouco eu volto.#ha|{Há/A} muita gente na praça.#ha|Ela saiu {há/a} uma hora.#ha|A padaria fica {a/há} duas quadras.#ha|Estamos {a/há} três dias do Natal.#ha|Não o vejo {há/a} meses.#ha|{Onde/Aonde} você mora?#onde|{Aonde/Onde} você vai?#onde|Não sei {onde/aonde} deixei a chave.#onde|{Aonde/Onde} eles foram ontem?#onde',
+ '{Cerca de/Acerca de/Há cerca de} duzentas pessoas vieram à festa.#cerca|O médico falou {acerca de/cerca de/há cerca de} alimentação saudável.#cerca|Não o vejo {há cerca de/acerca de/cerca de} quatro anos.#cerca|Eles conversaram {acerca de/cerca de/há cerca de} política.#cerca|Casaram-se {há cerca de/acerca de/cerca de} trinta anos.#cerca|Estudou {a fim/afim} de passar na prova.#fim|Hoje estou {a fim/afim} de sair.#fim|São irmãs e têm gostos {afins/a fins}.#fim|Concordo: sua ideia vem {ao encontro da/de encontro à} minha.#enco|O carro bateu, foi {de encontro ao/ao encontro do} muro.#enco|Corra, {senão/se não} vai perder o ônibus.#senao|{Se não/Senão} chover, iremos à praia.#senao',
+ 'A {sessão/seção/cessão} de cinema começa às oito.#sess|Comprei na {seção/sessão/cessão} de frutas do mercado.#sess|Ele assinou a {cessão/sessão/seção} dos direitos do livro.#sess|Levei o relógio para o {conserto/concerto}.#conc|O {concerto/conserto} da orquestra foi lindo.#conc|Mediu o {comprimento/cumprimento} da mesa.#comp|Fez um {cumprimento/comprimento} com a cabeça.#comp|O {cavalheiro/cavaleiro} abriu a porta para ela.#cav|O {cavaleiro/cavalheiro} montou no cavalo branco.#cav|Esta palavra tem {acento/assento} agudo.#ace|Ceda o {assento/acento} aos idosos.#ace|Espero que vocês {viajem/viagem} bem.#via',
+ 'O texto tinha um erro, e ele {retificou/ratificou} a data.#rati|Ele {ratificou/retificou} o que já tinha dito.#rati|O temporal é {iminente/eminente}: já vai cair.#emi|Foi um {eminente/iminente} cientista, muito respeitado.#emi|O ladrão foi preso em {flagrante/fragrante}.#fla|A flor {fragrante/flagrante} perfumou a sala.#fla|Quem {infringe/inflige} a lei pode ser multado.#infl|O juiz vai {infligir/infringir} uma pena ao réu.#infl|O {tráfego/tráfico} de carros está lento.#traf|A polícia combate o {tráfico/tráfego} de animais.#traf|O {mandato/mandado} do prefeito dura quatro anos.#mand|O juiz assinou um {mandado/mandato} de prisão.#mand'],
+['Porquês e hífen',
+ '{Por que/Porque/Por quê/Porquê} você não veio?#pq|Não vim {porque/por que/por quê/porquê} choveu.#pq|Você está triste {por quê/porque/por que/porquê}?#pq|Não entendi o {porquê/porque/por que/por quê} da briga.#pq|Fiquei em casa {porque/por que/por quê/porquê} estava cansada.#pq|{Por que/Porque/Por quê/Porquê} o céu é azul?#pq|Ela chorou e não disse {por quê/porque/por que/porquê}.#pq|Explique o {porquê/porque/por que/por quê} dessa escolha.#pq|Quero saber {por que/porque/por quê/porquê} você se atrasou.#pq|Leve o casaco, {porque/por que/por quê/porquê} vai esfriar.#pq',
+ '{micro-ondas/microondas}#hig|{micro-ônibus/microônibus}#hig|{anti-inflamatório/antiinflamatório}#hig|{contra-ataque/contraataque}#hig|{arqui-inimigo/arquiinimigo}#hig|{autoescola/auto-escola}#hdi|{autoestima/auto-estima}#hdi|{autoajuda/auto-ajuda}#hdi|{infraestrutura/infra-estrutura}#hdi|{extraoficial/extra-oficial}#hdi|{semiaberto/semi-aberto}#hdi|{aeroespacial/aero-espacial}#hdi',
+ '{antissocial/anti-social}#hrs|{minissaia/mini-saia}#hrs|{ultrassom/ultra-som}#hrs|{autorretrato/auto-retrato}#hrs|{contrarregra/contra-regra}#hrs|{antirrugas/anti-rugas}#hrs|{semirreta/semi-reta}#hrs|{anti-higiênico/antihigiênico}#hh|{super-homem/superhomem}#hh|{sobre-humano/sobrehumano}#hh|{pré-história/préhistória}#hsem|{pós-graduação/pósgraduação}#hsem',
+ '{guarda-chuva/guardachuva}#hcomp|{segunda-feira/segunda feira}#hcomp|{guarda-roupa/guarda roupa}#hcomp|{couve-flor/couve flor}#hbic|{beija-flor/beija flor}#hbic|{bem-te-vi/bem te vi}#hbic|{pé de moleque/pé-de-moleque}#hlig#o doce de amendoim|{dia a dia/dia-a-dia}#hlig|{fim de semana/fim-de-semana}#hlig|{café da manhã/café-da-manhã}#hlig|{girassol/gira-sol}#hagl|{paraquedas/para-quedas}#hagl|{pontapé/ponta-pé}#hagl',
+ '{recém-nascido/recém nascido}#hsem|{ex-marido/ex marido}#hsem|{vice-presidente/vice presidente}#hsem|{além-mar/além mar}#hsem|{super-resistente/superresistente}#hrr|{inter-racial/interracial}#hrr|{hiperativo/hiper-ativo}#hcv|{superinteressante/super-interessante}#hcv|{sub-região/subregião}#Depois de SUB há hífen antes de R e de B: sub-região, sub-base.|{cooperar/co-operar}#hre|{reeleição/re-eleição}#hre|{bem-vindo/benvindo}#Na saudação e no adjetivo, escreve-se bem-vindo, com hífen.|{cor-de-rosa/cor de rosa}#Cor-de-rosa é uma exceção: mantém o hífen pelo uso antigo.']];
+const ORTOPAR='enchente/enxente xícara/chícara jeito/geito tigela/tijela caixa/caicha ideia/idéia voo/vôo raiz/raíz lagartixa/lagarticha salsicha/salsixa mendigo/mendingo mortadela/mortandela enxergar/enchergar analisar/analizar pesquisar/pesquizar cansaço/cançaço item/ítem juiz/juíz adolescente/adolecente disciplina/diciplina cabeleireiro/cabelereiro sobrancelha/sombrancelha gorjeta/gorgeta jiboia/jibóia heroico/heróico itens/ítens misto/mixto estender/extender paletó/palitó crânio/crâneo privilégio/previlégio empecilho/impecilho autoestima/auto-estima micro-ondas/microondas espontâneo/expontâneo esplêndido/explêndido exceção/excessão paralisar/paralizar rubrica/rúbrica gratuito/gratuíto feiura/feiúra meteorologia/metereologia prazeroso/prazeiroso disenteria/desinteria beneficente/beneficiente reivindicar/reinvindicar pretensão/pretenção ascensão/ascenção obsessão/obcessão suscetível/sucetível irrequieto/irriquieto confessionário/confissionário fluorescente/fluorecente'.split(' ').map(x=>x.split('/'));
+const semAcento=t=>t.normalize('NFD').replace(/[\u0301\u0302]/g,'').normalize('NFC');
+const itensOrto=(t,k)=>{let s=ORTO[t][k+1],pad=null;if(s[0]==='@'){const f=s.indexOf('@',1);pad=s.slice(1,f).split('/');s=s.slice(f+1)}
+  return s.split('|').map(id=>{const [txt,reg,sent]=id.split('#'),m=txt.match(/^(.*)\{(.+)\}(.*)$/),i={id,t,reg:ORTOREG[reg]||reg,sent};
+    if(!m)return Object.assign(i,{tipo:'acento',certa:txt});const o=m[2].split('/');return Object.assign(i,{tipo:'lacuna',a:m[1],b:m[3],certa:o[0],ops:o.length>1?o:pad,fixa:o.length===1})})};
+jogo({id:'ortografia',cat:'lin',ic:'✍\ufe0e',nome:'Escreva certo',max:50,como:['Complete a palavra ou a frase, ou clique na letra que leva acento.','Depois de cada resposta aparece a regra. As palavras erradas voltam para treinar de novo.','O tema muda a cada 5 níveis: X ou CH, acentos, S ou Z, G ou J, ditongos, hiatos, palavras difíceis, palavras que se confundem, porquês e hífen. Do 46 em diante, um desafio com tudo.'],inicia(c){
+  const T=8,t=Math.floor((c.n-1)/5),k=(c.n-1)%5,fila=[];D.orto=D.orto||[];
+  /* Até duas palavras erradas em partidas anteriores, só de temas já vistos. */
+  const rev=[];for(let a=0;a<Math.min(t+1,9);a++)for(let b=0;b<5;b++)if(a<t||b<=k)itensOrto(a,b).forEach(i=>{if(D.orto.includes(i.id)&&!rev.some(x=>x.id===i.id))rev.push(i)});
+  fila.push(...amostra(rev,2));const falta=l=>l.filter(i=>!fila.some(x=>x.id===i.id));
+  if(t<9)fila.push(...amostra(falta(itensOrto(t,k)),T-fila.length));
+  else{amostra([0,1,2,3,4,5,6,7,8],4-fila.length).forEach(a=>fila.push(um(falta(itensOrto(a,k)))));
+    const [no,np]=[[3,2],[3,3],[4,3],[4,3],[5,3]][k],ps=ORTOPAR.slice(k*7,k*7+25);
+    for(let q=0;q<4;q++){const l=amostra(ps,no*np),o=[...Array(no)].map((_,i)=>{const g=l.slice(i*np,i*np+np),x=i?rnd(0,np-1):-1;return{h:g.map((p,j)=>p[j===x?1:0]).join(' / '),ok:!i,erro:i?g[x]:null}});
+      fila.push({tipo:'bloco',ops:mistura(o),reg:'Nas outras, o certo é: '+o.filter(x=>x.erro).map(x=>x.erro[0]).join(', ')+'.'})}}
+  const ordem=mistura(fila).slice(0,T);let r=0,ok=0;
+  (function prox(){if(r>=ordem.length)return c.fim(ok/T);
+    const it=ordem[r],volta=r>=T;r++;c.prog(volta?'Treinando de novo':`${r} de ${T}`);
+    const ret=h('div',{cl:'retorno',role:'status'}),caixa=h('div',{cl:'regra'}),fim=h('div',{cl:'linha'});let bs=[],corpo,pede;
+    const fecha=(certo,palavra)=>{bs.forEach(b=>b.disabled=true);
+      if(certo){somCerto();ret.classList.add('ok');ret.textContent='✓ '+um(ELOGIO)}else{somErro();ret.classList.add('nao');ret.textContent=palavra?'O certo é: '+palavra:'A resposta certa está em verde.'}
+      if(!volta){if(certo)ok++;else ordem.push(it);if(it.id){D.orto=D.orto.filter(x=>x!==it.id);if(!certo){D.orto.push(it.id);if(D.orto.length>60)D.orto.shift()}salva()}}
+      caixa.textContent=it.reg;caixa.classList.add('com');const s=bt('Continuar',prox,'forte');fim.append(s);s.focus()};
+    if(it.tipo==='acento'){pede='Clique na letra que leva acento';const cs=[...it.certa],ss=[...semAcento(it.certa)],alvo=cs.findIndex((x,i)=>x!==ss[i]);
+      const nada=h('button',{cl:'op txt',on:()=>marca(-1,nada)},'Não tem acento');
+      const ls=ss.map((x,i)=>/[aeiou]/i.test(x)?h('button',{cl:'letra',on:()=>marca(i,ls[i])},x):h('span',{cl:x===' '?'esp':'cons'},x));
+      const marca=(i,b)=>{const certo=i===alvo;if(!certo)b.classList.add('errada');if(alvo<0)nada.classList.add('certa');else{ls[alvo].textContent=cs[alvo];ls[alvo].classList.add('certa')}fecha(certo,it.certa+(alvo<0?', sem acento':''))};
+      bs=[...ls.filter(b=>b.tagName==='BUTTON'),nada];corpo=h('div',{cl:'acento',css:`--v:min(3.4rem,calc((100vw - 2rem)/${ss.length} - .25rem))`},ls);
+      c.poe(h('p',{cl:'pede'},pede),corpo,it.sent?h('p',{cl:'sentido'},'Sentido: '+it.sent):null,h('div',{cl:'ops'},nada),ret,caixa,fim);return}
+    if(it.tipo==='bloco'){pede='Em qual opção todas as palavras estão certas?';bs=it.ops.map(o=>{const b=h('button',{cl:'op txt',on:()=>{if(!o.ok)b.classList.add('errada');bs[it.ops.findIndex(x=>x.ok)].classList.add('certa');fecha(o.ok)}},o.h);return b})}
+    else{const frase=/[.?]$/.test(it.b),so=!it.a&&!it.b,lac=h('span',{cl:'lac'},'\u00a0');pede=so?'Qual é a forma certa?':frase?'Complete a frase':'Complete a palavra';
+      const ops=it.fixa?it.ops:mistura(it.ops);corpo=so?null:h('div',{cl:frase?'enun':'palavra'},it.a,lac,it.b);
+      bs=ops.map(o=>{const b=h('button',{cl:'op'+(so?' txt':''),on:()=>{const certo=o===it.certa;if(!certo)b.classList.add('errada');bs[ops.indexOf(it.certa)].classList.add('certa');lac.textContent=it.certa;lac.classList.add('cheia');fecha(certo,frase?'':it.a+it.certa+it.b)}},o);return b})}
+    c.poe(h('p',{cl:'pede'},pede),corpo,it.sent?h('p',{cl:'sentido'},'Sentido: '+it.sent):null,h('div',{cl:'ops'},bs),ret,caixa,fim)})()}});
 
 /* ===== CARTAS ===== */
 const NA=['♠\ufe0e','♥\ufe0e','♣\ufe0e','♦\ufe0e'],NN=['espadas','copas','paus','ouros'],VA=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
