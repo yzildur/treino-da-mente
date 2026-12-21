@@ -54,8 +54,19 @@ h1,h2,h3,p{margin:0}
 .cartaz h2{font-size:1.6rem;margin-bottom:.5rem}
 .cartaz p{font-size:1.1rem;margin:.5rem 0}
 .cartaz .linha{margin-top:1.1rem}
-.nivel{display:flex;gap:.8rem;align-items:center;justify-content:center;font-weight:600;margin-top:1rem}
-.nivel output{min-width:6rem}
+/* régua de níveis */
+.nivel{margin-top:1rem}
+.nivel output{display:block;font-size:1.25rem;font-weight:700}.nivel output small{font-size:1rem;font-weight:600;color:var(--certo)}
+.regua{display:flex;align-items:center;gap:.4rem;margin-top:.4rem}
+.regua>.bt{flex:none;width:2.7rem;height:3.4rem;padding:0;font-size:1.7rem;line-height:1}
+.trilho{flex:1;min-width:0;position:relative;display:flex;gap:.2rem;overflow-x:auto;padding:.4rem .2rem .5rem;cursor:grab;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+@media (max-height:720px){.cartaz:has(.regua){padding-top:.7rem;padding-bottom:.8rem}.cartaz:has(.regua) .linha{margin-top:.6rem}.cartaz .nivel{margin-top:.6rem}}
+.nv{flex:none;width:3.5rem;padding:.2rem 0;font-weight:700;font-size:1.05rem;font-variant-numeric:tabular-nums;border-radius:.6rem}
+.nv i{display:grid;place-items:center;width:2.7rem;height:2.7rem;margin:0 auto .2rem;border-radius:50%;border:3px solid var(--linha);background:#fff;font-style:normal;font-size:1.3rem;line-height:1}
+.nv:hover i{border-color:var(--cor)}
+.nv.feito{color:var(--certo)}.nv.feito i{background:var(--certo);border-color:var(--certo);color:#fff}
+.nv.atual{color:var(--tinta);background:#ffe39a}.nv.atual i{border-color:var(--tinta);background:var(--tinta);color:#fff}
+.nv.atual.feito i{background:var(--certo)}
 .pede{font-size:1.2rem;font-weight:600}
 .grandao{font-size:3.4rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
 .enun{font-size:1.5rem;font-weight:600;max-width:44rem}
@@ -159,7 +170,7 @@ html{font-size:18px}html[data-letra="2"]{font-size:20px}html[data-letra="3"]{fon
 .topo{padding:.7rem}.topo h1{width:100%}.topo .hoje{width:100%}.topo .bt:not(.hoje){flex:1}
 .cats{grid-template-columns:minmax(0,1fr);padding:.8rem .7rem}.jogo{font-size:1.1rem;min-height:4rem}.jogo small{font-size:.9rem}
 .cartaz{padding:1rem .8rem}.cartaz h2{font-size:1.4rem}
-.nivel{flex-wrap:wrap}.nivel output{order:-1;width:100%}
+.regua{gap:.2rem;margin-left:-.4rem;margin-right:-.4rem}.regua>.bt{width:2.3rem}
 table{font-size:.85rem}td,th{padding:.35rem .25rem}
 .bt.grande{font-size:1.1rem;padding:.7rem 1.2rem}
 .grandao{font-size:2.4rem}.enun{font-size:1.3rem}
@@ -227,6 +238,9 @@ const reais=c=>'R$ '+Math.floor(c/100)+','+String(c%100).padStart(2,'0');
 const CH='treino-da-mente';
 let D={nome:'',letra:1,som:true,nivel:{},hist:[],dia:null,pac:null};
 try{D=Object.assign(D,JSON.parse(localStorage.getItem(CH)||'{}'))}catch(e){}
+/* Níveis concluídos de cada jogo. Na primeira vez, são tirados do histórico de partidas. */
+const marca=(id,n)=>{const l=D.ok[id]=D.ok[id]||[];if(!l.includes(n))l.push(n)};
+if(!D.ok){D.ok={};D.hist.forEach(x=>marca(x[1],x[3]))}
 const salva=()=>{try{localStorage.setItem(CH,JSON.stringify(D))}catch(e){}};
 
 let ac;
@@ -286,11 +300,22 @@ function inicio(){circ=null;const dia=doDia(),hr=new Date().getHours();
   h('main',{cl:'cats'},CATS.map(c=>h('section',{cl:'cat',css:'--cor:'+c[2]},h('h2',{},c[1]),J.filter(g=>g.cat===c[0]).map(g=>
     h('button',{cl:'jogo',on:()=>{circ=null;abre(g)}},h('span',{cl:'ic'+(/^[\w$+ −]{2,}/.test(g.ic)?' p':''),'aria-hidden':'true'},g.ic),h('span',{},g.nome,h('small',{},g.semNivel?(g.sub||'Sem níveis'):'Nível '+niv(g)))))))))}
 function barra(g,prog,extra){return h('header',{cl:'barra'},bt('← Início',extra||inicio),h('h1',{},g?g.nome:prog),g?h('span',{cl:'prog'},prog||''):null)}
-function abre(g){let n=niv(g);const out=h('output',{},'Nível '+n);
-  const muda=k=>{n=Math.max(1,Math.min(topo(g),n+k));D.nivel[g.id]=n;salva();out.textContent='Nível '+n;a.disabled=n===1;b.disabled=n===topo(g)};
-  const a=bt('− Mais fácil',()=>muda(-1)),b=bt('+ Mais difícil',()=>muda(1));a.disabled=n===1;b.disabled=n===topo(g);
-  const go=bt('Começar',()=>joga(g),'forte grande');
-  tela(corDe(g),barra(g,circ?`Exercício ${circ.feitos+1} de ${circ.ids.length}`:''),h('main',{cl:'area'},h('div',{cl:'cartaz'},h('h2',{},g.nome),...g.como.map(t=>h('p',{},t)),g.semNivel?null:h('div',{cl:'nivel'},a,out,b),h('div',{cl:'linha'},go))));go.focus()}
+/* Régua de níveis: desliza com o dedo, arrastando o mouse ou pelas setas dos lados. Um toque escolhe o nível. */
+function regua(g,muda){const max=topo(g),feitos=new Set(D.ok[g.id]),out=h('output',{});let n=Math.min(niv(g),max),arrastou=false;
+  const tr=h('div',{cl:'trilho',role:'group','aria-label':'Escolha o nível'}),nv=[...Array(max)].map((_,i)=>h('button',{cl:'nv',on:()=>escolhe(i+1)},h('i',{'aria-hidden':'true'}),String(i+1)));tr.append(...nv);
+  const pinta=()=>{nv.forEach((b,i)=>{const f=feitos.has(i+1),a=i+1===n;b.className='nv'+(f?' feito':'')+(a?' atual':'');b.firstChild.textContent=f?'✓':a?'▶\ufe0e':'';b.tabIndex=a?0:-1;b.setAttribute('aria-pressed',a);b.setAttribute('aria-label',`Nível ${i+1}${f?', concluído':''}`)});
+    out.replaceChildren(`Nível ${n} de ${max}`,feitos.has(n)?h('small',{},' ✓ concluído'):'');muda(n)};
+  const suave=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+  const centra=modo=>{const b=nv[n-1];tr.scrollTo({left:b.offsetLeft-(tr.clientWidth-b.offsetWidth)/2,behavior:modo})};
+  const escolhe=k=>{if(arrastou)return;n=k;D.nivel[g.id]=n;salva();pinta();centra(suave())};
+  const passa=d=>tr.scrollBy({left:d*Math.max(80,tr.clientWidth*.8),behavior:suave()});
+  const e=bt('‹',()=>passa(-1)),d=bt('›',()=>passa(1));e.setAttribute('aria-label','Ver níveis anteriores');d.setAttribute('aria-label','Ver próximos níveis');
+  const pontas=()=>{e.disabled=tr.scrollLeft<2;d.disabled=tr.scrollLeft>tr.scrollWidth-tr.clientWidth-2};tr.onscroll=pontas;
+  tr.onkeydown=ev=>{const k={ArrowLeft:n-1,ArrowRight:n+1,Home:1,End:max}[ev.key];if(k===undefined)return;ev.preventDefault();arrastou=false;if(k>=1&&k<=max){escolhe(k);nv[n-1].focus({preventScroll:true})}};
+  tr.onpointerdown=ev=>{arrastou=false;if(ev.pointerType!=='mouse'||ev.button)return;const x=ev.clientX,s=tr.scrollLeft,mv=m=>{if(arrastou||Math.abs(m.clientX-x)>6){arrastou=true;tr.scrollLeft=s-(m.clientX-x)}},up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);setTimeout(()=>arrastou=false)};addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)};
+  pinta();return{el:h('div',{cl:'nivel'},out,h('div',{cl:'regua'},e,tr,d)),pronta(){centra('auto');pontas()}}}
+function abre(g){const go=bt('Começar',()=>joga(g),'forte grande'),r=g.semNivel?null:regua(g,n=>go.textContent='Começar nível '+n);
+  tela(corDe(g),barra(g,circ?`Exercício ${circ.feitos+1} de ${circ.ids.length}`:''),h('main',{cl:'area'},h('div',{cl:'cartaz'},h('h2',{},g.nome),...g.como.map(t=>h('p',{},t)),r&&r.el,h('div',{cl:'linha'},go))));r&&r.pronta();go.focus()}
 /* Zoom de todos os jogos: afastar os dois dedos, Ctrl + roda do mouse, ou o botão da lupa. Ampliado, arraste para passear. */
 const QUADROS='.quadro,.mesa,.tubos,.tab,.grade,.lista,.naipes';
 function lupa(area,botao){let q,cx,s=1,x=0,y=0,moveu=false,ini=null;const MAX=4;
@@ -327,7 +352,7 @@ function joga(g){const zoom=bt('🔍+',null,'zoom'),prog=h('span',{cl:'prog'}),a
   g.inicia(c)}
 /* O nível guardado sobe ou desce conforme a nota; os botões "Próximo nível" e "Jogar de novo" valem mais que esse ajuste. */
 function resultado(g,nota){const antes=niv(g);let n=antes;
-  if(!g.semNivel){if(nota>=.85&&n<topo(g))n++;else if(nota<.5&&n>1)n--;D.nivel[g.id]=n}
+  if(!g.semNivel){if(nota>=.85&&n<topo(g))n++;else if(nota<.5&&n>1)n--;D.nivel[g.id]=n;marca(g.id,antes)}
   D.hist.push([hojeISO(),g.id,Math.round(nota*100),antes]);if(D.hist.length>3000)D.hist.shift();
   const vai=k=>{if(!g.semNivel)D.nivel[g.id]=k;salva();joga(g)},menu=c=>bt('Menu principal',inicio,c);
   const m=[g.semNivel?`Parabéns, você completou o jogo ${g.nome}!`:`Parabéns, você completou o nível ${antes} do ${/^Jogo/.test(g.nome)?'':'jogo '}${g.nome}!`];let nav;somFim();
@@ -347,7 +372,7 @@ function ajustes(){const nome=h('input',{type:'text',id:'nome',maxlength:'20',va
   const s=h('div',{cl:'linha'},[['Ligado',true],['Desligado',false]].map(([t,v])=>bt(t,()=>{D.som=v;salva();ajustes();somCerto()},D.som===v?'lig':'')));
   tela(null,barra(null,'Ajustes'),h('main',{cl:'area',css:'justify-content:flex-start'},h('div',{cl:'cartaz'},
     h('div',{cl:'campo'},h('label',{for:'nome'},'Nome de quem joga'),nome),h('div',{cl:'campo'},'Tamanho da letra',l),h('div',{cl:'campo'},'Som',s),
-    h('div',{cl:'campo'},'Recomeçar do zero',bt('Apagar progresso',()=>janela('Apagar todo o progresso?',['Os níveis e o histórico serão apagados. Não dá para desfazer.'],[['Não apagar',null,'forte'],['Apagar',()=>{D.nivel={};D.hist=[];D.dia=null;D.pac=null;salva();inicio()}]]))),
+    h('div',{cl:'campo'},'Recomeçar do zero',bt('Apagar progresso',()=>janela('Apagar todo o progresso?',['Os níveis e o histórico serão apagados. Não dá para desfazer.'],[['Não apagar',null,'forte'],['Apagar',()=>{D.nivel={};D.ok={};D.hist=[];D.dia=null;D.pac=null;salva();inicio()}]]))),
     h('div',{cl:'linha'},bt('Pronto',inicio,'forte grande')))))}
 
 /* Perguntas com alternativas: sem limite de tempo; no erro, mostra a resposta e espera. */
