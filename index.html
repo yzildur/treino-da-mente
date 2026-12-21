@@ -62,6 +62,7 @@ h1,h2,h3,p{margin:0}
 .ops{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center;max-width:56rem}
 .op{background:var(--papel);border:3px solid var(--linha);border-radius:.7rem;min-width:8rem;min-height:4rem;padding:.5rem 1.2rem;font-size:1.5rem;font-weight:700}
 .op.txt{font-size:1.15rem;font-weight:600;min-width:17rem;max-width:24rem;flex:1 1 40%}
+html[data-letra="3"] .op.txt{min-height:3rem}html[data-letra="3"] .ops:has(.txt){gap:.5rem}
 .op:hover:not(:disabled){border-color:var(--cor)}
 .op.certa,.item.certa{border-color:var(--certo)!important;background:var(--certo-f)!important;color:#0d4a2d}
 .op.errada,.item.errada{border-color:var(--erro)!important;background:var(--erro-f)!important;color:#7c1610}
@@ -227,6 +228,12 @@ function aviso(t){document.querySelector('.aviso')?.remove();clearTimeout(tAviso
 /* ===== Conteúdo ===== */
 const COMIDA=[['🍎','Maçã'],['🍌','Banana'],['🍇','Uva'],['🍉','Melancia'],['🍍','Abacaxi'],['🍓','Morango'],['🍐','Pera'],['🍋','Limão'],['🥕','Cenoura'],['🌽','Milho'],['🥔','Batata'],['🍅','Tomate'],['🥦','Brócolis'],['🥒','Pepino'],['🍆','Berinjela'],['🍞','Pão'],['🧀','Queijo'],['🥚','Ovos'],['🥛','Leite'],['☕','Café'],['🍚','Arroz'],['🍗','Frango'],['🥩','Carne'],['🐟','Peixe'],['🍯','Mel'],['🍫','Chocolate'],['🍪','Biscoito'],['🎂','Bolo'],['🍦','Sorvete'],['🌶️','Pimenta'],['🍝','Macarrão'],['🥜','Amendoim']];
 const FIGURAS=[...'🐶🐱🐰🐻🦁🐮🐷🐸🐔🦋🐢🐘🌻🌹🌵🍎🍌🍇🍉🚗✈🚲⛵🏠⭐🌙🎸🎁⚽🔑☂'].filter(x=>x!=='\ufe0f');
+/* Do nível 11 em diante, a memória usa famílias de figuras parecidas e as compras usam prateleiras com itens do mesmo tipo. */
+const PARECIDAS=['🐶🐺🦊','🐱🐯🦁','🐭🐹🐰','🐻🐼🐨','🍎🍏🍅','🍋🍊🍑','🌹🌷🌺','🚗🚕🚙','💛💙💚'].map(x=>[...x]);
+const PRATELEIRAS=[
+ [...COMIDA.slice(0,8),['🍊','Laranja'],['🍑','Pêssego'],['🍒','Cereja'],['🥝','Kiwi'],['🥥','Coco'],['🥭','Manga'],['🥑','Abacate'],['🍈','Melão']],
+ [...COMIDA.slice(8,15),COMIDA[29],['🥬','Alface'],['🧅','Cebola'],['🧄','Alho'],['🍄','Cogumelo'],['🍠','Batata-doce']],
+ [...COMIDA.slice(15,29),COMIDA[30],COMIDA[31],['🧈','Manteiga'],['🧂','Sal'],['🦐','Camarão'],['🍕','Pizza'],['🧃','Suco'],['🍵','Chá']]];
 const TEMAS={
  'Frutas':'BANANA LARANJA UVA MORANGO ABACAXI MANGA PERA GOIABA CAJU MELANCIA AMEIXA CEREJA',
  'Animais':'GATO CACHORRO CAVALO VACA GALINHA COELHO TARTARUGA MACACO PATO OVELHA BORBOLETA ZEBRA',
@@ -235,8 +242,10 @@ const TEMAS={
  'Natureza':'FLOR CHUVA VENTO NUVEM MONTANHA PRAIA FLORESTA ESTRELA FOLHA PEDRA CACHOEIRA TERRA',
  'Festa':'BOLO FESTA PRESENTE AMIGO CONVITE DOCE BRIGADEIRO VELA ALEGRIA SORRISO MESA BALA'};
 for(const k in TEMAS)TEMAS[k]=TEMAS[k].split(' ');
-const PROV=[['Água mole em pedra dura,','tanto bate até que fura'],['Quem com ferro fere,','com ferro será ferido'],['Deus ajuda','quem cedo madruga'],['De grão em grão,','a galinha enche o papo'],['Mais vale um pássaro na mão','do que dois voando'],['Quem não tem cão','caça com gato'],['Casa de ferreiro,','espeto de pau'],['A cavalo dado','não se olham os dentes'],['Em boca fechada','não entra mosca'],['Quem tudo quer,','tudo perde'],['Filho de peixe,','peixinho é'],['Devagar','se vai ao longe'],['Quem espera','sempre alcança'],['Depois da tempestade','vem a bonança'],['Cão que ladra','não morde'],['Uma andorinha só','não faz verão'],['Quem canta','seus males espanta'],['A pressa','é inimiga da perfeição'],['O que os olhos não veem,','o coração não sente'],['Quem ri por último','ri melhor'],['Gato escaldado','tem medo de água fria'],['Para bom entendedor,','meia palavra basta'],['A união','faz a força'],['Santo de casa','não faz milagre'],['Quem semeia vento','colhe tempestade'],['Antes só','do que mal acompanhado']];
-const PERG=[['Qual é a capital do Brasil?','Brasília','Rio de Janeiro','São Paulo','Salvador'],['Quantos dias tem um ano bissexto?','366','365','364','360'],['Qual é o maior planeta do Sistema Solar?','Júpiter','Saturno','Terra','Marte'],['Quem escreveu "Dom Casmurro"?','Machado de Assis','José de Alencar','Jorge Amado','Monteiro Lobato'],['Em que ano o Brasil declarou a Independência?','1822','1500','1889','1888'],['Qual é o maior oceano do mundo?','Pacífico','Atlântico','Índico','Ártico'],['Quem pintou a "Mona Lisa"?','Leonardo da Vinci','Michelangelo','Pablo Picasso','Van Gogh'],['Que instrumento tem teclas pretas e brancas?','Piano','Violão','Flauta','Tambor'],['Quantos meses têm 31 dias?','7','5','6','8'],['Qual estado brasileiro tem Manaus como capital?','Amazonas','Pará','Acre','Rondônia'],['Qual animal é conhecido como o rei da selva?','Leão','Tigre','Elefante','Urso'],['Em que mês se comemora o Natal?','Dezembro','Janeiro','Novembro','Junho'],['Quem criou a boneca Emília, do Sítio do Picapau Amarelo?','Monteiro Lobato','Mauricio de Sousa','Ziraldo','Cecília Meireles'],['Qual é a capital da França?','Paris','Roma','Londres','Madri'],['Quantos lados tem um hexágono?','6','5','7','8'],['De que fruta se faz o vinho tradicional?','Uva','Maçã','Caju','Laranja'],['Qual destes animais é um mamífero?','Baleia','Tubarão','Pinguim','Jacaré'],['Que princesa assinou a Lei Áurea?','Isabel','Leopoldina','Carlota Joaquina','Teresa Cristina'],['Em que continente fica o Egito?','África','Ásia','Europa','América'],['Quantos minutos há em duas horas?','120','100','90','60'],['Qual é a capital da Bahia?','Salvador','Recife','Fortaleza','Aracaju'],['Que planeta é chamado de Planeta Vermelho?','Marte','Vênus','Júpiter','Mercúrio'],['Quantos jogadores de cada time começam uma partida de futebol?','11','10','9','12'],['Que estação do ano começa em dezembro no Brasil?','Verão','Inverno','Outono','Primavera'],['Onde fica o Cristo Redentor?','Rio de Janeiro','Salvador','Belo Horizonte','Curitiba'],['Qual é a capital de Portugal?','Lisboa','Porto','Coimbra','Braga'],['Quantas cordas tem o violão mais comum?','6','4','5','8'],['Qual é o principal ingrediente do pão de queijo, além do queijo?','Polvilho','Fubá','Aveia','Arroz'],['Que cor se obtém misturando azul e amarelo?','Verde','Roxo','Laranja','Marrom'],['Qual inseto produz mel?','Abelha','Formiga','Borboleta','Besouro']];
+/* PROV e PERG vão do mais conhecido ao menos conhecido. Cada nível avança 3 itens na lista e usa 24: para mais 10 níveis, acrescente 30 itens no fim. */
+const PROV=[['Quem espera','sempre alcança'],['Água mole em pedra dura,','tanto bate até que fura'],['De grão em grão,','a galinha enche o papo'],['Deus ajuda','quem cedo madruga'],['A pressa','é inimiga da perfeição'],['A união','faz a força'],['Antes só','do que mal acompanhado'],['Mais vale um pássaro na mão','do que dois voando'],['Quem ri por último','ri melhor'],['Quem canta','seus males espanta'],['Filho de peixe,','peixinho é'],['Quem não tem cão','caça com gato'],['Antes tarde','do que nunca'],['Cão que ladra','não morde'],['Devagar','se vai ao longe'],['A cavalo dado','não se olham os dentes'],['Em boca fechada','não entra mosca'],['Uma andorinha só','não faz verão'],['Casa de ferreiro,','espeto de pau'],['Quem tudo quer,','tudo perde'],['O que os olhos não veem,','o coração não sente'],['Depois da tempestade','vem a bonança'],['Quem com ferro fere,','com ferro será ferido'],['A esperança','é a última que morre'],['Cada macaco','no seu galho'],['Uma mão','lava a outra'],['A mentira','tem perna curta'],['Quem avisa','amigo é'],['O barato','sai caro'],['Quem casa','quer casa'],['Para bom entendedor,','meia palavra basta'],['Santo de casa','não faz milagre'],['Gato escaldado','tem medo de água fria'],['Quem semeia vento','colhe tempestade'],['Nem tudo que reluz','é ouro'],['Onde há fumaça,','há fogo'],['Quem vê cara','não vê coração'],['Roupa suja','se lava em casa'],['Quem não arrisca','não petisca'],['Quando um não quer,','dois não brigam'],['Quem conta um conto','aumenta um ponto'],['Em terra de cego,','quem tem um olho é rei'],['Águas passadas','não movem moinhos'],['Quem cala','consente'],['A ocasião','faz o ladrão'],['O seguro','morreu de velho'],['Vão-se os anéis,','ficam os dedos'],['Quem desdenha','quer comprar'],['O hábito','não faz o monge'],['Quem dá aos pobres','empresta a Deus'],['Quem com porcos se mistura','farelo come']];
+const PERG=[['Em que mês se comemora o Natal?','Dezembro','Janeiro','Novembro','Junho'],['Qual é a capital do Brasil?','Brasília','Rio de Janeiro','São Paulo','Salvador'],['Qual animal é conhecido como o rei da selva?','Leão','Tigre','Elefante','Urso'],['Qual inseto produz mel?','Abelha','Formiga','Borboleta','Besouro'],['Que instrumento tem teclas pretas e brancas?','Piano','Violão','Flauta','Tambor'],['Onde fica o Cristo Redentor?','Rio de Janeiro','Salvador','Belo Horizonte','Curitiba'],['De que fruta se faz o vinho tradicional?','Uva','Maçã','Caju','Laranja'],['Que cor se obtém misturando azul e amarelo?','Verde','Roxo','Laranja','Marrom'],['Quantos minutos há em duas horas?','120','100','90','60'],['Quantos jogadores de cada time começam uma partida de futebol?','11','10','9','12'],['Qual é a capital da França?','Paris','Roma','Londres','Madri'],['Quem criou a boneca Emília, do Sítio do Picapau Amarelo?','Monteiro Lobato','Mauricio de Sousa','Ziraldo','Cecília Meireles'],['Qual é o principal ingrediente do pão de queijo, além do queijo?','Polvilho','Fubá','Aveia','Arroz'],['Quantas cordas tem o violão mais comum?','6','4','5','8'],['Que estação do ano começa em dezembro no Brasil?','Verão','Inverno','Outono','Primavera'],['Qual é a capital de Portugal?','Lisboa','Porto','Coimbra','Braga'],['Quantos dias tem um ano bissexto?','366','365','364','360'],['Qual é a capital da Bahia?','Salvador','Recife','Fortaleza','Aracaju'],['Que planeta é chamado de Planeta Vermelho?','Marte','Vênus','Júpiter','Mercúrio'],['Quem pintou a "Mona Lisa"?','Leonardo da Vinci','Michelangelo','Pablo Picasso','Van Gogh'],['Qual é o maior planeta do Sistema Solar?','Júpiter','Saturno','Terra','Marte'],['Qual é o maior oceano do mundo?','Pacífico','Atlântico','Índico','Ártico'],['Em que continente fica o Egito?','África','Ásia','Europa','América'],['Qual destes animais é um mamífero?','Baleia','Tubarão','Pinguim','Jacaré'],['Qual estado brasileiro tem Manaus como capital?','Amazonas','Pará','Acre','Rondônia'],['Em que ano o Brasil declarou a Independência?','1822','1500','1889','1888'],['Que princesa assinou a Lei Áurea?','Isabel','Leopoldina','Carlota Joaquina','Teresa Cristina'],['Quantos lados tem um hexágono?','6','5','7','8'],['Quantos meses têm 31 dias?','7','5','6','8'],['Quem escreveu "Dom Casmurro"?','Machado de Assis','José de Alencar','Jorge Amado','Monteiro Lobato'],['Qual é a capital da Argentina?','Buenos Aires','Montevidéu','Santiago','Lima'],['Quem escreveu "Romeu e Julieta"?','William Shakespeare','Miguel de Cervantes','Victor Hugo','Charles Dickens'],['Quantos graus tem um ângulo reto?','90','45','180','60'],['Em que estado fica a cidade de Ouro Preto?','Minas Gerais','Bahia','Goiás','São Paulo'],['Em que ano o homem pisou na Lua pela primeira vez?','1969','1959','1979','1965'],['Qual é o planeta mais próximo do Sol?','Mercúrio','Vênus','Marte','Terra'],['Em que ano foi proclamada a República no Brasil?','1889','1822','1888','1922'],['Qual gás as plantas retiram do ar para fazer a fotossíntese?','Gás carbônico','Oxigênio','Nitrogênio','Hidrogênio'],['Que rio passa pela cidade de Paris?','Sena','Tâmisa','Danúbio','Reno'],['Quem foi o primeiro presidente do Brasil?','Deodoro da Fonseca','Floriano Peixoto','Prudente de Morais','Getúlio Vargas'],['Quem pintou o teto da Capela Sistina, com a cena da Criação de Adão?','Michelangelo','Leonardo da Vinci','Rafael','Caravaggio'],['Qual é a capital do Acre?','Rio Branco','Porto Velho','Macapá','Boa Vista'],['Quem escreveu o romance "O Guarani"?','José de Alencar','Machado de Assis','Castro Alves','Graciliano Ramos'],['Que órgão do corpo produz a insulina?','Pâncreas','Fígado','Rim','Baço'],['Quem pintou o quadro "Abaporu"?','Tarsila do Amaral','Anita Malfatti','Candido Portinari','Di Cavalcanti'],['Qual destes metais é líquido na temperatura ambiente?','Mercúrio','Chumbo','Zinco','Cobre'],['Qual é a capital do Canadá?','Ottawa','Toronto','Montreal','Vancouver'],['Qual é o símbolo químico do ouro?','Au','Ag','Ou','Fe'],['Quem escreveu "Grande Sertão: Veredas"?','João Guimarães Rosa','Graciliano Ramos','Euclides da Cunha','Jorge Amado'],['Quem compôs as "Bachianas Brasileiras"?','Heitor Villa-Lobos','Carlos Gomes','Tom Jobim','Chiquinha Gonzaga'],['Qual é a capital da Austrália?','Camberra','Sydney','Melbourne','Perth']];
+const faixa=(l,n)=>l.slice((n-1)*3,(n-1)*3+24);
 const LIXO=[['📰','Jornal','Papel'],['📦','Caixa de papelão','Papel'],['✉️','Envelope','Papel'],['📓','Caderno usado','Papel'],['🥤','Copo plástico','Plástico'],['🧴','Frasco de xampu','Plástico'],['🛍️','Sacola plástica','Plástico'],['🍾','Garrafa de vidro','Vidro'],['🍷','Taça de vidro','Vidro'],['🍯','Pote de vidro vazio','Vidro'],['🍌','Casca de banana','Orgânico'],['🍎','Resto de maçã','Orgânico'],['🥚','Casca de ovo','Orgânico'],['🍂','Folhas secas','Orgânico'],['🥫','Lata de conserva','Metal'],['🥄','Colher de metal','Metal'],['🔩','Parafuso','Metal']];
 
 const CESTOS={'Papel':'#1f5fb0','Plástico':'#b8231c','Orgânico':'#70452a','Vidro':'#1b7a3d','Metal':'#f2c200'};
@@ -311,26 +320,31 @@ function perguntas(c,total,faz,fim){let i=0,ok=0;
 const opsNum=(certo,passos,fmt=String)=>{const s=new Set([certo]);let k=0;while(s.size<4){const p=um(passos)*um([1,-1])*(1+Math.floor(k++/12));if(certo+p>=0)s.add(certo+p)}return mistura([...s]).map(v=>({h:fmt(v),ok:v===certo}))};
 
 /* ===== MEMÓRIA ===== */
-jogo({id:'pares',cat:'mem',ic:'🐱',nome:'Jogo da memória',como:['Clique em duas cartas para virá-las.','Se forem iguais, ficam abertas. Encontre todos os pares.'],inicia(c){
-  const p=[3,4,6,6,8,8,10,10,12,12][c.n-1],cols=(emPe()?{3:2,4:2,6:3,8:4,10:4,12:4}:{3:3,4:4,6:4,8:4,10:5,12:6})[p],lin=p*2/cols;
-  const cs=mistura(amostra(FIGURAS,p).flatMap(x=>[x,x]));let ab=[],jog=0,feitos=0,trava=false;
+jogo({id:'pares',cat:'mem',ic:'🐱',nome:'Jogo da memória',max:20,como:['Clique em duas cartas para virá-las.','Se forem iguais, ficam abertas. Encontre todos os pares.','A partir do nível 12 há figuras parecidas. Só vale par de figuras iguais.'],inicia(c){
+  const p=[3,4,6,6,8,8,10,10,12,12,14,14,15,15,16,16,18,18,20,20][c.n-1],cols=(emPe()?{3:2,4:2,6:3,8:4,10:4,12:4,14:4,15:5,16:4,18:4,20:5}:{3:3,4:4,6:4,8:4,10:5,12:6,14:7,15:6,16:8,18:9,20:8})[p],lin=p*2/cols;
+  /* Do 12 em diante, de 2 a 6 famílias de três figuras parecidas. Com mais cartas, a nota aceita um pouco mais de tentativas. */
+  const par=amostra(PARECIDAS,c.n<12?0:1+Math.floor((c.n-10)/2)).flat(),folga=1.9+Math.max(0,c.n-10)*.04;
+  const cs=mistura([...par,...amostra(FIGURAS.filter(x=>!par.includes(x)),p-par.length)].flatMap(x=>[x,x]));let ab=[],jog=0,feitos=0,trava=false;
   const bs=cs.map((f,i)=>h('button',{cl:'mem','aria-label':'Carta '+(i+1)+', fechada',on(){const b=bs[i];if(trava||ab.includes(i)||b.classList.contains('par'))return;
     b.classList.add('vira');b.textContent=f;b.setAttribute('aria-label',f);som(500,.07);ab.push(i);if(ab.length<2)return;jog++;const [x,y]=ab;
-    if(cs[x]===cs[y]){feitos++;ab=[];bs[x].classList.add('par');bs[y].classList.add('par');somCerto();c.prog(`${feitos} de ${p} pares`);if(feitos===p)c.depois(()=>c.fim(Math.min(1,p*1.9/jog),`Você encontrou os ${p} pares em ${jog} tentativas.`),900)}
+    if(cs[x]===cs[y]){feitos++;ab=[];bs[x].classList.add('par');bs[y].classList.add('par');somCerto();c.prog(`${feitos} de ${p} pares`);if(feitos===p)c.depois(()=>c.fim(Math.min(1,p*folga/jog),`Você encontrou os ${p} pares em ${jog} tentativas.`),900)}
     else{trava=true;c.depois(()=>{[x,y].forEach(k=>{bs[k].classList.remove('vira');bs[k].textContent='?';bs[k].setAttribute('aria-label','Carta '+(k+1)+', fechada')});ab=[];trava=false},1400)}}},'?'));
   c.prog(`0 de ${p} pares`);c.poe(h('div',{cl:'grade',css:`grid-template-columns:repeat(${cols},auto);--t:min(${Math.floor(72/lin)}vh,${Math.floor(80/cols)}vw,9rem)`},bs))}});
 
-jogo({id:'compras',cat:'mem',ic:'🛒',nome:'Lista de compras',como:['Leia a lista com calma e tente guardar os itens na memória.','Depois, clique nos itens que estavam na lista.'],inicia(c){
-  const R=4,q=Math.min(8,3+Math.floor(c.n/2)),tot=[9,9,12,12,12,16,16,16,20,20][c.n-1];let r=0,ok=0;
+jogo({id:'compras',cat:'mem',ic:'🛒',nome:'Lista de compras',max:20,como:['Leia a lista com calma e tente guardar os itens na memória.','Depois, clique nos itens que estavam na lista.','A partir do nível 16, guarde também a quantidade. O mesmo item pode aparecer com outra quantidade.'],inicia(c){
+  /* Do 11 em diante: [itens da lista, itens para escolher, itens repetidos com a quantidade errada]. */
+  const [q,tot,rep]=c.n>10?[[8,20,0],[8,24,0],[9,20,0],[9,24,0],[10,24,0],[9,20,4],[9,20,6],[9,24,8],[10,24,8],[10,24,10]][c.n-11]:[Math.min(8,3+Math.floor(c.n/2)),[9,9,12,12,12,16,16,16,20,20][c.n-1],0],R=4;let r=0,ok=0;
   (function prox(){if(r===R)return c.fim(ok/(R*q),`Você lembrou de ${ok} dos ${R*q} itens.`);r++;c.prog(`Lista ${r} de ${R}`);
-    const s=amostra(COMIDA,tot),lista=s.slice(0,q);const fig=x=>[h('span',{cl:'e'},x[0]),x[1]];
-    c.poe(h('p',{cl:'pede'},'Guarde estes itens na memória'),h('div',{cl:'lista'},lista.map(x=>h('div',{},fig(x)))),bt('Já guardei',()=>{
-      let falta=q,err=0;const ped=h('p',{cl:'pede'},`Clique nos ${q} itens que estavam na lista`),ret=h('div',{cl:'retorno',role:'status'}),m=mistura(s);
+    const s=amostra(c.n>10?amostra(PRATELEIRAS,2).flat():COMIDA,tot-rep).map(x=>rep?[...x,rnd(1,5)]:x),lista=s.slice(0,q);
+    for(const x of lista.slice(0,rep))s.push([x[0],x[1],um([1,2,3,4,5].filter(k=>k!==x[2]))]);
+    const fig=x=>[h('span',{cl:'e',css:x[2]||celular()&&tot>20?'white-space:nowrap;font-size:min(2.4rem,8.6vw)':''},x[2]?h('b',{css:'font-size:.85em;margin-right:.15em'},String(x[2])):null,x[0]),x[1]];
+    c.poe(h('p',{cl:'pede'},rep?'Guarde os itens e as quantidades':'Guarde estes itens na memória'),h('div',{cl:'lista',css:celular()&&q>8?'gap:.5rem 0;padding:.7rem .3rem':''},mistura(lista).map(x=>h('div',{css:celular()&&q>8?'width:33%;font-size:.85rem':''},fig(x)))),bt('Já guardei',()=>{
+      let falta=q,err=0;const ped=h('p',{cl:'pede'},rep?`Clique nos ${q} itens com a quantidade certa`:`Clique nos ${q} itens que estavam na lista`),ret=h('div',{cl:'retorno',role:'status'}),m=mistura(s);
       const bs=m.map((x,i)=>h('button',{cl:'item',css:celular()&&tot>12?'font-size:.76rem;padding:.2rem 0':'',on(){const b=bs[i];b.disabled=true;falta--;
         if(lista.includes(x)){ok++;b.classList.add('certa');somCerto()}else{err++;b.classList.add('errada');somErro()}
         if(falta)ped.textContent=falta===1?'Falta 1 item':`Faltam ${falta} itens`;else{bs.forEach((z,k)=>{z.disabled=true;if(lista.includes(m[k])&&!z.classList.contains('certa'))z.classList.add('faltou')});
           if(!err){ret.classList.add('ok');ret.append('✓ Lista completa!');c.depois(prox,1300)}else{const s=bt('Continuar',prox,'forte');ret.append('Os itens tracejados também estavam na lista.',s);s.focus()}}}},fig(x)));
-      c.poe(ped,h('div',{cl:'grade',css:`grid-template-columns:repeat(${celular()?(tot>12?4:3):emPe()?(tot>12?5:tot>9?4:3):tot>9?(tot===12?4:tot===16?6:7):3},minmax(0,6.4rem))${celular()&&tot>12?';gap:.3rem':''}`},bs),ret)},'forte grande'))})()}});
+      c.poe(ped,h('div',{cl:'grade',css:`grid-template-columns:repeat(${celular()?(tot>12?4:3):emPe()?(tot>12?5:tot>9?4:3):tot>9?(tot===12?4:tot===16?6:tot===20?7:8):3},minmax(0,6.4rem))${celular()&&tot>12?';gap:.3rem':''}`},bs),ret)},'forte grande'))})()}});
 
 jogo({id:'luzes',cat:'mem',ic:'💡',nome:'Sequência de luzes',como:['Os quadros vão acender um de cada vez. Observe a ordem.','Depois, clique nos quadros na mesma ordem.'],inicia(c){
   const C=[['#b8231c','●',330],['#1f5fb0','■',415],['#1b7a3d','▲',495],['#9a6300','★',620]],R=5;let r=0,ok=0;
@@ -415,7 +429,9 @@ jogo({id:'argolas',cat:'ate',ic:'◎',nome:'Argolas presas',max:20,como:['Cada g
   const limpa=()=>svg.querySelectorAll('.nao,.dica,.bloq').forEach(e=>e.classList.remove('nao','dica','bloq'));
   const aviso2=(t,cl)=>{ret.className='retorno'+(cl?' '+cl:'');ret.textContent=t};
   /* Depois de cada mudança: argolas sem trava se abrem, e peça que ficou sem nenhuma ligação cai sozinha do quadro. */
+  /* Argola livre com a abertura já de frente para um gancho (por exemplo, desde o início) escapa dele sem precisar girar. */
   function confere(){P.forEach((_,i)=>{if(!vivo[i])return;if(anel(i))pecas[i].querySelector('.gira').setAttribute('d',forma(i));
+    if(anel(i)&&!travas(i).length){const k=seguram(i).find(k=>lado(k)===giro[i]);if(k!=null)c.depois(()=>{if(vivo[i]&&ativo(k)&&lado(k)===giro[i]&&!travas(i).length){solta(k);som(700,.1)}},350)}
     if(!travas(i).length&&!seguram(i).length&&!caindo[i]){caindo[i]=1;c.depois(()=>sai(i),450)}})}
   function solta(k){G[k].solto=true;ganchos[k].classList.add('some');confere()}
   function sai(i){if(!vivo[i])return;caindo[i]=1;vivo[i]=false;resta--;pecas[i].classList.add('some');pecas[i].style.transform='scale(.4)';pecas[i].style.transformOrigin=`${P[i][0][0]+.5}px ${P[i][0][1]+.5}px`;
@@ -430,18 +446,39 @@ jogo({id:'argolas',cat:'ate',ic:'◎',nome:'Argolas presas',max:20,como:['Cada g
     c.depois(()=>{if(!vivo[i])return;solta(k);som(700,.1);if(seguram(i).length)aviso2('Escapou de um gancho! Continue girando para soltar dos outros.','ok')},300)}
   const dica=()=>{limpa();const i=P.findIndex((_,i)=>vivo[i]&&!travas(i).length);if(i<0)return;dicas++;pecas[i].classList.add('dica');
     aviso2(anel(i)&&seguram(i).length?'A argola marcada em branco está livre. Gire até a abertura ficar de frente para o gancho.':'A peça marcada em branco está livre. Clique nela.')};
-  c.prog(`Faltam ${n}`);c.poe(h('p',{cl:'pede'},'Clique numa peça sem trava'),svg,ret,bt('Dica',dica))}});
+  c.prog(`Faltam ${n}`);c.poe(h('p',{cl:'pede'},'Clique numa peça sem trava'),svg,ret,bt('Dica',dica));confere()}});
 
 /* ===== CÁLCULO ===== */
 function conta(n){const m=()=>{const a=rnd(2,n<5?5:9),b=rnd(2,9);return[`${a} × ${b}`,a*b]},s=(x,y)=>{const a=rnd(x,y),b=rnd(x,y);return[`${a} + ${b}`,a+b]},t=(x,y)=>{let a=rnd(x,y),b=rnd(x,y);if(a<b)[a,b]=[b,a];return[`${a} − ${b}`,a-b]},d=()=>{const b=rnd(2,9),q=rnd(2,n<8?9:15);return[`${b*q} ÷ ${b}`,q]};
+  if(n>10){const r=rnd;return um([
+    /* 11 */[()=>s(200,900),()=>t(200,900)],
+    /* 12 */[()=>{const a=r(13,49),b=r(3,9);return[`${a} × ${b}`,a*b]}],
+    /* 13 */[()=>{const b=r(3,9),q=r(12,35);return[`${b*q} ÷ ${b}`,q]}],
+    /* 14 */[()=>{const a=r(6,15),b=r(4,9),e=r(6,23);return[`${a} × ${b} − ${e}`,a*b-e]}],
+    /* 15 */[()=>{const a=r(3,9),b=r(4,9),x=r(3,9),y=r(4,9);return[`${a} × ${b} + ${x} × ${y}`,a*b+x*y]}],
+    /* 16 */[()=>s(600,2500),()=>t(600,3000)],
+    /* 17 */[()=>{const a=r(51,99),b=r(4,9);return[`${a} × ${b}`,a*b]}],
+    /* 18 */[()=>{const a=r(8,30),b=r(8,30),x=r(3,8);return[`(${a} + ${b}) × ${x}`,(a+b)*x]}],
+    /* 19 */[()=>{const b=r(4,9),q=r(14,45),e=r(17,89);return[`${b*q} ÷ ${b} + ${e}`,q+e]}],
+    /* 20 */[()=>{const a=r(12,29),b=r(11,19);return[`${a} × ${b}`,a*b]}]][n-11])()}
   return um([[()=>s(1,9)],[()=>s(2,12),()=>t(2,12)],[()=>s(5,40),()=>t(5,40)],[m,()=>s(10,60),()=>t(10,60)],[m,m,()=>t(10,90)],[m,d,()=>s(20,99)],[d,()=>s(50,200),()=>t(50,200)],[()=>{const a=rnd(11,25),b=rnd(3,8);return[`${a} × ${b}`,a*b]},d,()=>t(80,400)],[()=>s(100,500),()=>t(100,900),d],[()=>{const a=rnd(3,12),b=rnd(3,9),e=rnd(5,40);return[`${a} × ${b} + ${e}`,a*b+e]},()=>{const a=rnd(50,200),b=rnd(20,90),e=rnd(5,45);return[`${a} + ${b} − ${e}`,a+b-e]}]][n-1])()}
-jogo({id:'contas',cat:'cal',ic:'2+2',nome:'Contas rápidas',como:['Faça a conta de cabeça e clique no resultado certo.','Não há limite de tempo.'],inicia(c){let u='';perguntas(c,8,()=>{let q;do q=conta(c.n);while(q[0]===u);u=q[0];return{pede:'Quanto é?',corpo:h('div',{cl:'grandao'},q[0]),ops:opsNum(q[1],q[1]>=40?[1,2,10,10]:[1,2,3]),exp:`${q[0]} = ${q[1]}.`}})}});
-jogo({id:'troco',cat:'cal',ic:'R$',nome:'Troco certo',como:['Veja o valor da compra e o dinheiro entregue.','Clique no troco que a pessoa deve receber.'],inicia(c){perguntas(c,7,()=>{
+jogo({id:'contas',cat:'cal',ic:'2+2',nome:'Contas rápidas',max:20,como:['Faça a conta de cabeça e clique no resultado certo.','Quando houver mais de um sinal, faça primeiro o que está entre parênteses, depois vezes e dividido, e por último mais e menos.','Não há limite de tempo.'],inicia(c){let u='';perguntas(c,8,()=>{let q;do q=conta(c.n);while(q[0]===u);u=q[0];return{pede:'Quanto é?',corpo:h('div',{cl:'grandao'},q[0]),ops:opsNum(q[1],c.n>10?[2,10,10,20]:q[1]>=40?[1,2,10,10]:[1,2,3]),exp:`${q[0]} = ${q[1]}.`}})}});
+jogo({id:'troco',cat:'cal',ic:'R$',nome:'Troco certo',max:20,como:['Veja o valor da compra e o dinheiro entregue.','A partir do nível 11 a compra tem mais de um item: some os preços antes.','Clique no troco que a pessoa deve receber.'],inicia(c){perguntas(c,7,()=>{
+  /* Do nível 11 em diante: [itens, menor moeda em centavos, notas possíveis]. */
+  if(c.n>10){const [q,p,ns]=[[2,50,[50]],[2,50,[100]],[2,10,[50]],[2,10,[100]],[2,5,[100,200]],[3,50,[50]],[3,50,[100]],[3,10,[100]],[3,10,[200]],[3,5,[100,200]]][c.n-11],nota=um(ns)*100;
+    let vs,v;do{vs=[...Array(q)].map(()=>rnd(Math.ceil(nota*.08/p),Math.floor(nota*.6/p))*p);v=vs.reduce((a,b)=>a+b,0)}while(v>nota*.96||v<nota*.4||vs.every(x=>x%100===0));
+    const xs=amostra(COMIDA,q);
+    return{pede:'Quanto é o troco?',corpo:h('div',{},xs.map((x,i)=>h('div',{cl:'enun'},`${x[0]} ${x[1]}: ${reais(vs[i])}`)),h('div',{cl:'enun',css:'margin-top:.5rem'},'Pagou com uma nota de '+reais(nota))),ops:opsNum(nota-v,[p,100,200,1000],reais),exp:`A compra deu ${reais(v)}. ${reais(nota)} − ${reais(v)} = ${reais(nota-v)}.`}}
   const n=c.n,nota=um(n<3?[10,20]:n<6?[20,50]:[50,100,200])*100,p=n<3?100:n<5?50:n<8?10:5;let v=rnd(Math.ceil(nota*.15/p),Math.floor(nota*.95/p))*p;const x=um(COMIDA);
   return{pede:'Quanto é o troco?',corpo:h('div',{},h('div',{cl:'enun'},'Compra: '+reais(v)),h('div',{cl:'enun'},'Pagou com uma nota de '+reais(nota))),ops:opsNum(nota-v,n<3?[100,200,300]:n<5?[50,100,200]:[p,50,100,200],reais),exp:`${reais(nota)} − ${reais(v)} = ${reais(nota-v)}.`}})}});
-jogo({id:'sinal',cat:'cal',ic:'+ −',nome:'Sinal que falta',como:['A conta está sem o sinal.','Escolha o sinal que deixa a conta certa: mais, menos, vezes ou dividido.'],inicia(c){const O={'+':(a,b)=>a+b,'−':(a,b)=>a-b,'×':(a,b)=>a*b,'÷':(a,b)=>a/b};perguntas(c,8,()=>{
-  const us=c.n<3?['+','−']:c.n<5?['+','−','×']:['+','−','×','÷'],mx=[9,15,9,12,12,15,20,25,30,40][c.n-1];let a,b,o,r;
-  do{o=um(us);b=rnd(2,o==='×'||o==='÷'?9:mx);a=o==='÷'?b*rnd(2,9):rnd(2,o==='×'?Math.min(mx,15):mx*2);r=O[o](a,b)}while(r<0||us.filter(s=>O[s](a,b)===r).length>1);
+jogo({id:'sinal',cat:'cal',ic:'+ −',nome:'Sinal que falta',max:20,como:['A conta está sem o sinal.','Escolha o sinal que deixa a conta certa: mais, menos, vezes ou dividido.','A partir do nível 15 faltam dois sinais. Escolha os dois, na ordem em que aparecem.'],inicia(c){const O={'+':(a,b)=>a+b,'−':(a,b)=>a-b,'×':(a,b)=>a*b,'÷':(a,b)=>a/b};perguntas(c,8,()=>{
+  /* Do 15 em diante faltam dois sinais; o "vezes" só entra no primeiro lugar, então a conta é sempre feita da esquerda para a direita. */
+  if(c.n>14){const k=c.n-15,m=[20,40,80,20,35,60][k],prim=k<3?['+','−']:['+','−','×'],pares=prim.flatMap(x=>['+','−'].map(y=>[x,y])),val=([x,y],a,b,d)=>O[y](O[x](a,b),d);let a,b,d,s,r;
+    do{s=um(k>2&&Math.random()<.6?pares.filter(x=>x[0]==='×'):pares);const v=s[0]==='×';a=v?rnd(3,k===3?9:15):rnd(5,m*2);b=v?rnd(3,9):rnd(3,m);d=rnd(3,m);r=val(s,a,b,d)}while(r<0||O[s[0]](a,b)<0||pares.filter(x=>val(x,a,b,d)===r).length>1);
+    const ops=mistura([s,...amostra(pares.filter(x=>x!==s),3)]);
+    return{pede:'Quais são os dois sinais, na ordem?',corpo:h('div',{cl:'grandao'},`${a} ? ${b} ? ${d} = ${r}`),ops:ops.map(x=>({h:x.join(' e '),ok:x===s})),exp:`${a} ${s[0]} ${b} ${s[1]} ${d} = ${r}.`}}
+  const us=c.n<3?['+','−']:c.n<5?['+','−','×']:['+','−','×','÷'],mx=[9,15,9,12,12,15,20,25,30,40,70,120,200,400][c.n-1],alto=c.n>10?(c.n-10)*10:0;let a,b,o,r;
+  do{o=um(us);b=rnd(2,o==='×'||o==='÷'?(c.n>12?12:9):mx);a=o==='÷'?b*rnd(2,9+alto/2):rnd(2,o==='×'?Math.min(mx,15+alto):mx*2);r=O[o](a,b)}while(r<0||us.filter(s=>O[s](a,b)===r).length>1);
   return{pede:'Qual sinal completa a conta?',corpo:h('div',{cl:'grandao'},`${a} ? ${b} = ${r}`),ops:us.map(s=>({h:s,ok:s===o})),exp:`${a} ${o} ${b} = ${r}.`}})}});
 
 /* ===== RACIOCÍNIO ===== */
@@ -480,18 +517,34 @@ jogo({id:'depois',cat:'rac',ic:'…?',nome:'O que vem depois?',como:['Há uma re
 
 /* Setas em fuga: as setas são criadas uma a uma, cada uma com o caminho livre na hora em que entra; tirando na ordem inversa, sempre há solução. */
 const TINTAS=['#1d3557','#8a2a5d','#0b6b62','#9c3416','#5a3da3','#2254a3','#35661c'];
-jogo({id:'fuga',cat:'rac',ic:'↗\ufe0e',nome:'Setas em fuga',max:20,como:['Cada seta sai do quadro andando para a frente, na direção da ponta.','Clique em uma seta que tenha o caminho livre até a borda. Se outra seta estiver no caminho, ela não sai.','Tire todas as setas do quadro.','São 20 níveis. Do 11 em diante as setas ficam mais longas e com mais curvas.'],inicia(c){
+/* Dificuldade por nível. N: lado do quadro (a tela pode limitar); mx: comprimento máximo; reta: chance de seguir reto;
+   aperto (0 a 1): chance de cada seta nova nascer no caminho de uma seta livre, prendendo-a. Quanto maior, mais passos encadeados;
+   quadros: quantos quadros sortear para ficar com o de mais passos encadeados. */
+const nivelFuga=n=>n<=20?{N:[5,6,6,7,8,9,10,11,12,13,13,14,14,15,15,16,16,17,17,18][n-1],mx:[3,3,4,4,4,5,5,5,6,6,6,7,7,7,8,8,8,9,9,10][n-1],reta:n>10?.3:.55,aperto:0,quadros:1}
+  :n<=30?{N:18,mx:9,reta:.3,aperto:.28+.04*(n-20),quadros:3}
+  :n<=40?{N:18,mx:9,reta:.3,aperto:.68+.008*(n-30),quadros:n<=35?4:5}
+  :{N:18,mx:n<=45?9:8,reta:.3,aperto:.76+.008*(n-40),quadros:n<=43?6:n<=47?7:8};
+/* Passos encadeados: tira de cada vez todas as setas livres e conta quantas rodadas foram precisas. */
+function ondasFuga({N,A,oc,raio}){const o=[...oc];let viv=A,ondas=0,livres=0;while(viv.length){const l=viv.filter(a=>raio(a).every(k=>o[k]<0));if(!l.length)return{ondas:-1,livres:0};if(!ondas)livres=l.length;ondas++;l.forEach(a=>a.p.forEach(x=>o[x[0]*N+x[1]]=-1));viv=viv.filter(a=>!l.includes(a))}return{ondas,livres}}
+function geraFuga(n,maxN){const {N:alvo,mx,reta,aperto,quadros}=nivelFuga(n),N=Math.min(maxN,alvo),den=(l,q)=>l>=0&&q>=0&&l<N&&q<N,T=N*N*30;
+  const raio=a=>{const [l,q]=a.p.at(-1),r=[];let i=l+a.d[0],j=q+a.d[1];while(den(i,j)){r.push(i*N+j);i+=a.d[0];j+=a.d[1]}return r};
+  const um1=()=>{let oc,A;do{oc=Array(N*N).fill(-1);A=[];let livres=[];
+    for(let t=0;t<T;t++){let s=rnd(0,N*N-1);if(livres.length&&Math.random()<aperto){const r=um(livres);if(r.length)s=um(r)}
+      if(oc[s]>=0)continue;const p=[[Math.floor(s/N),s%N]],L=rnd(2,mx);let d=um(DIR4);
+      while(p.length<L){const [l,q]=p.at(-1),op=DIR4.filter(([a,b])=>den(l+a,q+b)&&oc[(l+a)*N+q+b]<0&&!p.some(x=>x[0]===l+a&&x[1]===q+b));if(!op.length)break;d=op.includes(d)&&Math.random()<reta?d:um(op);p.push([l+d[0],q+d[1]])}
+      if(p.length<2)continue;const [l1,q1]=p.at(-1),[l0,q0]=p.at(-2),a={p,d:[l1-l0,q1-q0]},cs=p.map(x=>x[0]*N+x[1]),r=raio(a);
+      if(!r.every(k=>oc[k]<0&&!cs.includes(k)))continue;
+      if(aperto){const sobra=livres.filter(x=>!x.some(k=>cs.includes(k)));
+        /* No começo, recusa seta que não prende ninguém ou que nunca poderia ser presa; no fim, completa os espaços. */
+        if(t<T*.7&&A.length>1&&Math.random()<aperto&&(sobra.length===livres.length||r.length<2))continue;livres=[...sobra,r]}
+      cs.forEach(k=>oc[k]=A.length);A.push(a)}
+    }while(A.length<Math.min(4,N));return{N,A,oc,raio}};
+  let melhor=um1();if(quadros>1){const nota=g=>{const x=ondasFuga(g);return x.ondas-12*x.livres/g.A.length+8*g.oc.filter(k=>k>=0).length/g.oc.length};let m=nota(melhor);for(let k=1;k<quadros;k++){const g=um1(),v=nota(g);if(v>m){m=v;melhor=g}}}
+  return melhor}
+jogo({id:'fuga',cat:'rac',ic:'↗\ufe0e',nome:'Setas em fuga',max:50,como:['Cada seta sai do quadro andando para a frente, na direção da ponta.','Clique em uma seta que tenha o caminho livre até a borda. Se outra seta estiver no caminho, ela não sai.','Tire todas as setas do quadro.','São 50 níveis. Do 11 em diante as setas ficam mais longas e com mais curvas. Do 21 em diante, uma prende a outra e poucas começam livres.'],inicia(c){
   /* O tamanho do quadro também respeita a tela, para os pontos não ficarem pequenos demais para o dedo ou o mouse. */
   const rem=parseFloat(getComputedStyle(document.documentElement).fontSize),px=Math.min(innerWidth*.94,innerHeight-15.5*rem,36*rem);
-  const N=Math.min(Math.max(5,Math.floor(px/(TOQUE||celular()?34:24))),[5,6,6,7,8,9,10,11,12,13,13,14,14,15,15,16,16,17,17,18][c.n-1]),mx=[3,3,4,4,4,5,5,5,6,6,6,7,7,7,8,8,8,9,9,10][c.n-1],reta=c.n>10?.3:.55,den=(l,q)=>l>=0&&q>=0&&l<N&&q<N;
-  let oc,A;
-  const raio=a=>{const [l,q]=a.p.at(-1),r=[];let i=l+a.d[0],j=q+a.d[1];while(den(i,j)){r.push(i*N+j);i+=a.d[0];j+=a.d[1]}return r};
-  do{oc=Array(N*N).fill(-1);A=[];
-    for(let t=0;t<N*N*30;t++){const s=rnd(0,N*N-1);if(oc[s]>=0)continue;const p=[[Math.floor(s/N),s%N]],L=rnd(2,mx);let d=um(DIR4);
-      while(p.length<L){const [l,q]=p.at(-1),op=DIR4.filter(([a,b])=>den(l+a,q+b)&&oc[(l+a)*N+q+b]<0&&!p.some(x=>x[0]===l+a&&x[1]===q+b));if(!op.length)break;d=op.includes(d)&&Math.random()<reta?d:um(op);p.push([l+d[0],q+d[1]])}
-      if(p.length<2)continue;const [l1,q1]=p.at(-1),[l0,q0]=p.at(-2),a={p,d:[l1-l0,q1-q0]};
-      if(raio(a).every(k=>oc[k]<0&&!p.some(x=>x[0]*N+x[1]===k))){p.forEach(x=>oc[x[0]*N+x[1]]=A.length);A.push(a)}}
-  }while(A.length<Math.min(4,N));
+  const {N,A,oc,raio}=geraFuga(c.n,Math.max(5,Math.floor(px/(TOQUE||celular()?34:24))));
   const svg=sv('svg',{viewBox:`0 0 ${N} ${N}`,class:'quadro'}),ret=h('div',{cl:'retorno',role:'status'});let erros=0,dicas=0,resta=A.length;
   for(let k=0;k<N*N;k++)svg.append(sv('circle',{cx:k%N+.5,cy:Math.floor(k/N)+.5,r:.05,fill:'#a9b8c8'}));
   A.forEach((a,i)=>{const pts=a.p.map(([l,q])=>`${q+.5},${l+.5}`).join(' '),[l,q]=a.p.at(-1),x=q+.5,y=l+.5,dx=a.d[1],dy=a.d[0],cor=TINTAS[i%TINTAS.length];
@@ -542,8 +595,13 @@ jogo({id:'embaralhada',cat:'lin',ic:'🔤',nome:'Palavra embaralhada',como:['As 
       if(us.map(k=>emb[k]).join('')===p){trava=true;if(!aj)pts++;somCerto();ret.className='retorno ok';ret.textContent='✓ '+p+'!';c.depois(prox,1300)}else{somErro();trava=true;vg.classList.add('treme');ret.textContent='Ainda não é essa. Tente outra ordem.';c.depois(()=>{vg.classList.remove('treme');us=[];trava=false;des()},1200)}}
     const dica=()=>{if(trava)return;aj=true;let k=0;while(k<us.length&&emb[us[k]]===p[k])k++;us=us.slice(0,k);poe(emb.findIndex((x,i)=>x===p[k]&&!us.includes(i)))};
     c.poe(h('p',{cl:'pede'},'Tema: '+t),vg,h('div',{cl:'vagas'},ls),h('div',{cl:'linha'},bt('↶ Apagar letra',()=>{if(!trava){us.pop();des()}}),bt('Dica',dica)),ret);des()})()}});
-jogo({id:'proverbios',cat:'lin',ic:'💬',nome:'Complete o ditado',semNivel:true,sub:'Ditados populares',como:['Leia o começo do ditado popular.','Escolha o final certo.'],inicia(c){const l=amostra(PROV,8);perguntas(c,8,i=>{const p=l[i];return{pede:'Como termina este ditado?',cl:'txt',corpo:h('div',{cl:'enun'},p[0]+' …'),ops:mistura([{h:p[1],ok:true},...amostra(PROV.filter(x=>x!==p),3).map(x=>({h:x[1]}))]),exp:`${p[0]} ${p[1]}.`}})}});
-jogo({id:'gerais',cat:'lin',ic:'🌎',nome:'Perguntas gerais',semNivel:true,sub:'Cultura e curiosidades',como:['Responda a perguntas sobre assuntos variados.','Se errar, a resposta certa aparece.'],inicia(c){const l=amostra(PERG,8);perguntas(c,8,i=>{const p=l[i];return{pede:'Pergunta',cl:'txt',corpo:h('div',{cl:'enun'},p[0]),ops:mistura(p.slice(1).map((x,k)=>({h:x,ok:!k}))),exp:`A resposta é: ${p[1]}.`}})}});
+jogo({id:'proverbios',cat:'lin',ic:'💬',nome:'Complete o ditado',como:['Leia o começo do ditado popular.','Escolha o final certo.','A cada nível aparecem ditados menos comuns e finais mais parecidos.'],inicia(c){
+  /* Finais errados: até o nível 3, de ditados com outro começo; do 8 em diante, de preferência com a mesma primeira palavra. */
+  const f=faixa(PROV,c.n),l=amostra(f,8),q=c.n<4?3:c.n<8?4:5,pri=c.n<4?-1:c.n<8?0:1,ini=x=>x[0].split(' ')[0];
+  perguntas(c,8,i=>{const p=l[i],igual=x=>ini(x)===ini(p)?1:0,o=mistura(f.filter(x=>x!==p)).sort((a,b)=>pri*(igual(b)-igual(a))).slice(0,q-1);
+    return{pede:'Como termina este ditado?',cl:'txt',corpo:h('div',{cl:'enun'},p[0]+' …'),ops:mistura([{h:p[1],ok:true},...o.map(x=>({h:x[1]}))]),exp:`${p[0]} ${p[1]}.`}})}});
+jogo({id:'gerais',cat:'lin',ic:'🌎',nome:'Perguntas gerais',como:['Responda a perguntas sobre assuntos variados. A cada nível elas ficam mais difíceis.','Se errar, a resposta certa aparece.'],inicia(c){const l=amostra(faixa(PERG,c.n),8);perguntas(c,8,i=>{const p=l[i];
+  return{pede:'Pergunta',cl:'txt',corpo:h('div',{cl:'enun'},p[0]),ops:mistura([{h:p[1],ok:true},...amostra(p.slice(2),c.n<4?2:3).map(x=>({h:x}))]),exp:`A resposta é: ${p[1]}.`}})}});
 
 /* ===== CARTAS ===== */
 const NA=['♠\ufe0e','♥\ufe0e','♣\ufe0e','♦\ufe0e'],NN=['espadas','copas','paus','ouros'],VA=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
@@ -588,7 +646,7 @@ jogo({id:'sumiu',cat:'car',ic:'♥\ufe0e',nome:'Qual carta sumiu?',como:['Observ
     c.poe(h('p',{cl:'pede'},'Observe bem estas cartas'),h('div',{cl:'naipes'},cs.map(x=>carta(x))),bt('Já guardei',()=>{const k=rnd(0,q-1),x=cs[k];let m=cs.map((y,i)=>i===k?null:y);if(c.n>=4)m=mistura(m);
       const ret=h('div',{cl:'retorno',role:'status'}),o=mistura([x,...b.slice(q,q+3)]),bs=o.map(y=>h('button',{cl:'op cartinha','aria-label':nomeCarta(y),on(){bs.forEach(z=>z.disabled=true);const e=bs[o.indexOf(y)];if(y===x){ok++;somCerto();e.classList.add('certa');ret.classList.add('ok');ret.append('✓ '+um(ELOGIO));c.depois(prox,1200)}else{somErro();e.classList.add('errada');bs[o.indexOf(x)].classList.add('certa');const s=bt('Continuar',prox,'forte');ret.append(`Era: ${nomeCarta(x)}.`,s);s.focus()}}},carta(y)));
       c.poe(h('p',{cl:'pede'},'Qual carta sumiu?'),h('div',{cl:'naipes'},m.map(y=>y?carta(y):h('div',{cl:'vazia'},'?'))),h('div',{cl:'ops'},bs),ret)},'forte grande'))})()}});
-jogo({id:'soma',cat:'car',ic:'♦\ufe0e',nome:'Some as cartas',como:['Some os valores das cartas na mesa. O Ás vale 1.','Clique no total certo.'],inicia(c){const q=[2,2,3,3,4,4,5,5,6,7][c.n-1],mx=[5,10,6,10,8,10,8,10,10,10][c.n-1];perguntas(c,7,()=>{const cs=baralho().filter(x=>x.n<=mx).slice(0,q),t=cs.reduce((s,x)=>s+x.n,0);return{pede:'Qual é a soma?',corpo:h('div',{cl:'naipes'},cs.map(x=>carta(x))),ops:opsNum(t,[1,2,3]),exp:`${cs.map(x=>x.n).join(' + ')} = ${t}.`}})}});
+jogo({id:'soma',cat:'car',ic:'♦\ufe0e',nome:'Some as cartas',max:20,como:['Some os valores das cartas na mesa. O Ás vale 1.','A partir do nível 11 aparecem as figuras: J vale 11, Q vale 12 e K vale 13.','Clique no total certo.'],inicia(c){const q=[2,2,3,3,4,4,5,5,6,7,7,7,8,8,9,9,10,10,11,12][c.n-1],mx=[5,10,6,10,8,10,8,10,10,10,12,13,12,13,12,13,12,13,13,13][c.n-1];perguntas(c,7,()=>{const cs=baralho().filter(x=>x.n<=mx).slice(0,q),t=cs.reduce((s,x)=>s+x.n,0);return{pede:mx>10?'Qual é a soma? (J = 11, Q = 12, K = 13)':'Qual é a soma?',corpo:h('div',{cl:'naipes'},cs.map(x=>carta(x))),ops:opsNum(t,c.n>10?[1,2,3,10]:[1,2,3]),exp:`${cs.map(x=>x.n).join(' + ')} = ${t}.`}})}});
 
 inicio();
 
