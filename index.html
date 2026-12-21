@@ -646,7 +646,10 @@ const nivelFuga=n=>n<=20?{N:[5,6,6,7,8,9,10,11,12,13,13,14,14,15,15,16,16,17,17,
   :n<=30?{N:18,mx:9,reta:.3,aperto:.28+.04*(n-20),quadros:3}
   :n<=40?{N:18,mx:9,reta:.3,aperto:.68+.008*(n-30),quadros:n<=35?4:5}
   :n<=50?{N:18,mx:n<=45?9:8,reta:.3,aperto:.76+.008*(n-40),quadros:n<=43?6:n<=47?7:8}
-  :{N:18,mx:n<=55?8:7,reta:.3,aperto:.84+.005*(n-50),quadros:8+Math.ceil((n-50)*.6)};
+  :n<=60?{N:18,mx:n<=55?8:7,reta:.3,aperto:.84+.005*(n-50),quadros:8+Math.ceil((n-50)*.6)}
+  :n<=70?{N:18,mx:7,reta:.3,aperto:.89+.009*(n-60),quadros:14+Math.ceil((n-60)*.4)}
+  :n<=80?{N:18,mx:6,reta:.3,aperto:.98,quadros:18+Math.ceil((n-70)*.6)}
+  :{N:18,mx:5,reta:.3,aperto:.98,quadros:n<=90?24+(n-80):34+2*(n-90)};
 /* Passos encadeados: tira de cada vez todas as setas livres e conta quantas rodadas foram precisas. */
 function ondasFuga({N,A,oc,raio}){const o=[...oc];let viv=A,ondas=0,livres=0;while(viv.length){const l=viv.filter(a=>raio(a).every(k=>o[k]<0));if(!l.length)return{ondas:-1,livres:0};if(!ondas)livres=l.length;ondas++;l.forEach(a=>a.p.forEach(x=>o[x[0]*N+x[1]]=-1));viv=viv.filter(a=>!l.includes(a))}return{ondas,livres}}
 function geraFuga(n,maxN){const {N:alvo,mx,reta,aperto,quadros}=nivelFuga(n),N=Math.min(maxN,alvo),den=(l,q)=>l>=0&&q>=0&&l<N&&q<N,T=N*N*30;
@@ -662,9 +665,9 @@ function geraFuga(n,maxN){const {N:alvo,mx,reta,aperto,quadros}=nivelFuga(n),N=M
         if(t<T*.7&&A.length>1&&Math.random()<aperto&&(sobra.length===livres.length||r.length<2))continue;livres=[...sobra,r]}
       cs.forEach(k=>oc[k]=A.length);A.push(a)}
     }while(A.length<Math.min(4,N));return{N,A,oc,raio}};
-  let melhor=um1();if(quadros>1){const nota=g=>{const x=ondasFuga(g);return x.ondas-12*x.livres/g.A.length+8*g.oc.filter(k=>k>=0).length/g.oc.length};let m=nota(melhor);for(let k=1;k<quadros;k++){const g=um1(),v=nota(g);if(v>m){m=v;melhor=g}}}
+  let melhor=um1();if(quadros>1){const nota=g=>{const x=ondasFuga(g);return x.ondas-12*x.livres/g.A.length+8*g.oc.filter(k=>k>=0).length/g.oc.length};let m=nota(melhor);const ate=performance.now()+450;/* aparelho lento: para de sortear e fica com o melhor até ali */for(let k=1;k<quadros&&performance.now()<ate;k++){const g=um1(),v=nota(g);if(v>m){m=v;melhor=g}}}
   return melhor}
-jogo({id:'fuga',cat:'rac',ic:'↗\ufe0e',nome:'Setas em fuga',max:60,como:['Cada seta sai do quadro andando para a frente, na direção da ponta.','Clique em uma seta que tenha o caminho livre até a borda. Se outra seta estiver no caminho, ela não sai.','Tire todas as setas do quadro.','São 60 níveis. Do 11 em diante as setas ficam mais longas e com mais curvas. Do 21 em diante, uma prende a outra e poucas começam livres.'],inicia(c){
+jogo({id:'fuga',cat:'rac',ic:'↗\ufe0e',nome:'Setas em fuga',max:100,como:['Cada seta sai do quadro andando para a frente, na direção da ponta.','Clique em uma seta que tenha o caminho livre até a borda. Se outra seta estiver no caminho, ela não sai.','Tire todas as setas do quadro.','São 100 níveis. Do 11 em diante as setas ficam mais longas e com mais curvas. Do 21 em diante, uma prende a outra e poucas começam livres.'],inicia(c){
   /* O tamanho do quadro também respeita a tela, para os pontos não ficarem pequenos demais para o dedo ou o mouse; o zoom ajuda nos quadros cheios. */
   const rem=parseFloat(getComputedStyle(document.documentElement).fontSize),px=Math.min(innerWidth*.94,innerHeight-15.5*rem,36*rem);
   const {N,A,oc,raio}=geraFuga(c.n,Math.max(5,Math.floor(px/(TOQUE||celular()?26:22))));
