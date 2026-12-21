@@ -388,24 +388,30 @@ jogo({id:'compras',cat:'mem',ic:'🛒',nome:'Lista de compras',max:20,como:['Lei
           if(!err){ret.classList.add('ok');ret.append('✓ Lista completa!');c.depois(prox,1300)}else{const s=bt('Continuar',prox,'forte');ret.append('Os itens tracejados também estavam na lista.',s);s.focus()}}}},fig(x)));
       c.poe(ped,h('div',{cl:'grade',css:`grid-template-columns:repeat(${celular()?(tot>12?4:3):emPe()?(tot>12?5:tot>9?4:3):tot>9?(tot===12?4:tot===16?6:tot===20?7:8):3},minmax(0,6.4rem))${celular()&&tot>12?';gap:.3rem':''}`},bs),ret)},'forte grande'))})()}});
 
-jogo({id:'luzes',cat:'mem',ic:'💡',nome:'Sequência de luzes',como:['Os quadros vão acender um de cada vez. Observe a ordem.','Depois, clique nos quadros na mesma ordem.'],inicia(c){
-  const C=[['#b8231c','●',330],['#1f5fb0','■',415],['#1b7a3d','▲',495],['#9a6300','★',620]],R=5;let r=0,ok=0;
+jogo({id:'luzes',cat:'mem',ic:'💡',nome:'Sequência de luzes',max:20,como:['Os quadros vão acender um de cada vez. Observe a ordem.','Depois, clique nos quadros na mesma ordem.','A partir do nível 11 são seis quadros. A partir do 16, algumas sequências são de trás para a frente: comece pelo último que acendeu. O jogo avisa antes.'],inicia(c){
+  const C=[['#b8231c','●',330],['#1f5fb0','■',415],['#1b7a3d','▲',495],['#9a6300','★',620],['#6b3fa0','◆',740],['#3c4856','✚',880]].slice(0,c.n>10?6:4),R=5;let r=0,ok=0,inv=false;
+  /* Do 11 em diante: 6 quadros e a soma dos passos das 5 sequências cresce 1 por nível. Do 16 ao 20, de 1 a 5 sequências ao contrário, com um passo a menos. */
+  const soma=Math.min(42,27+c.n),nInv=Math.max(0,c.n-15);
   const ped=h('p',{cl:'pede',role:'status'}),ret=h('div',{cl:'retorno'});let seq=[],pos=0,vez=false;
   const pisca=(i,ms)=>{bs[i].classList.add('on');som(C[i][2],.35);c.depois(()=>bs[i].classList.remove('on'),ms)};
-  const bs=C.map((x,i)=>h('button',{cl:'luz',css:'background:'+x[0],'aria-label':['Vermelho','Azul','Verde','Amarelo'][i],on(){if(!vez)return;pisca(i,250);
-    if(seq[pos]!==i){vez=false;somErro();ped.textContent='Quase! A ordem era outra.';ret.replaceChildren(bt(r<R?'Continuar':'Ver resultado',prox,'forte'));return}
+  const bs=C.map((x,i)=>h('button',{cl:'luz',css:'background:'+x[0]+(c.n>10?';height:min(10rem,19vh)':''),'aria-label':['Vermelho','Azul','Verde','Amarelo','Roxo','Cinza'][i],on(){if(!vez)return;pisca(i,250);
+    if(seq[inv?seq.length-1-pos:pos]!==i){vez=false;somErro();ped.textContent='Quase! A ordem era outra.';ret.replaceChildren(bt(r<R?'Continuar':'Ver resultado',prox,'forte'));return}
     if(++pos===seq.length){vez=false;ok++;c.depois(somCerto,300);ped.textContent='✓ '+um(ELOGIO);c.depois(prox,1500)}else ped.textContent=`Sua vez: ${pos} de ${seq.length}`}},x[1]));
-  function mostra(){vez=false;pos=0;ped.textContent='Observe…';const p=Math.max(650,1000-c.n*35);seq.forEach((x,k)=>c.depois(()=>pisca(x,p*.65),900+k*p));c.depois(()=>{vez=true;ped.textContent='Sua vez! Repita a ordem.'},900+seq.length*p)}
-  function prox(){if(r===R)return c.fim(ok/R,`Você repetiu ${ok} de ${R} sequências.`);r++;c.prog(`${r} de ${R}`);const t=2+Math.floor(c.n/2)+(r>2?1:0);seq=[...Array(t)].map(()=>rnd(0,3));ret.replaceChildren();mostra()}
-  c.poe(ped,h('div',{cl:'grade',css:'grid-template-columns:auto auto;gap:1rem'},bs),ret);prox()}});
+  function mostra(){vez=false;pos=0;ped.textContent=inv?'Observe… Esta é de trás para a frente.':'Observe…';const p=Math.max(650,1000-c.n*35);seq.forEach((x,k)=>c.depois(()=>pisca(x,p*.65),900+k*p));c.depois(()=>{vez=true;ped.textContent=inv?'Sua vez! Do último para o primeiro.':'Sua vez! Repita a ordem.'},900+seq.length*p)}
+  function prox(){if(r===R)return c.fim(ok/R,`Você repetiu ${ok} de ${R} sequências.`);r++;c.prog(`${r} de ${R}`);inv=r>R-nInv;const t=c.n>10?Math.floor((soma+r-1)/R)-(inv?1:0):2+Math.floor(c.n/2)+(r>2?1:0);seq=[...Array(t)].map(()=>rnd(0,C.length-1));ret.replaceChildren();mostra()}
+  c.poe(ped,h('div',{cl:'grade',css:`grid-template-columns:repeat(${c.n>10&&!emPe()?3:2},auto);gap:1rem`},bs),ret);prox()}});
 
 /* ===== ATENÇÃO ===== */
-jogo({id:'ordem',cat:'ate',ic:'123',nome:'Números em ordem',como:['Clique nos números em ordem: primeiro o 1, depois o 2, o 3 e assim por diante.','Se não achar o próximo, use o botão Dica.'],inicia(c){
-  const N=[8,10,12,15,18,20,24,28,32,35][c.n-1],cols=emPe()?(N<=12?4:N<=28?5:6):N<=8?4:N<=15?5:N<=24?6:N<=28?7:8;let v=1,e=0;const lin=Math.ceil(N/cols);
-  const nums=mistura([...Array(N)].map((_,i)=>i+1)),ped=h('p',{cl:'pede',role:'status'},'Procure o número 1');
-  const bs=nums.map((x,i)=>h('button',{cl:'num',on(){const b=bs[i];if(x<v)return;if(x===v){b.classList.remove('dica');b.classList.add('feito');som(400+x*12,.08);v++;c.prog(`${v-1} de ${N}`);if(v>N){somCerto();c.depois(()=>c.fim(1-e/N*1.5,e?`Você achou os ${N} números, com ${e} ${e===1?'engano ou dica':'enganos ou dicas'}.`:`Você achou os ${N} números sem nenhum engano.`),700)}else ped.textContent='Procure o número '+v}
+jogo({id:'ordem',cat:'ate',ic:'123',nome:'Números em ordem',max:20,como:['Clique nos números em ordem: primeiro o 1, depois o 2, o 3 e assim por diante.','Se não achar o próximo, use o botão Dica.','A partir do nível 11 a contagem muda: de trás para a frente, de 2 em 2, de 3 em 3 ou com números que pulam. A regra e o último número achado ficam escritos no alto.'],inicia(c){
+  /* Do 11 em diante: [quantos números, passo (0 = números que pulam), de trás para a frente]. 42 é o limite do celular. */
+  const [N,passo,tras]=c.n>10?[[36,1,1],[42,1,1],[42,2,0],[42,2,1],[42,3,0],[42,3,1],[36,0,0],[42,0,0],[36,0,1],[42,0,1]][c.n-11]:[[8,10,12,15,18,20,24,28,32,35][c.n-1],1,0],cols=emPe()?(N<=12?4:N<=28?5:6):N<=8?4:N<=15?5:N<=24?6:N<=28?7:N<=35?8:9;let v=0,e=0;const lin=Math.ceil(N/cols);
+  const seq=passo?[...Array(N)].map((_,i)=>(i+1)*passo):amostra([...Array(99)].map((_,i)=>i+1),N).sort((a,b)=>a-b);if(tras)seq.reverse();
+  const regra=passo?[passo>1?`de ${passo} em ${passo}`:'',tras?'de trás para a frente':''].filter(Boolean).join(', '):tras?'do maior para o menor':'do menor para o maior',Regra=regra.charAt(0).toUpperCase()+regra.slice(1);
+  const pede=()=>c.n<=10?'Procure o número '+seq[v]:v?`${Regra}. Último: ${seq[v-1]}`:passo?`${Regra}. Comece pelo ${seq[0]}`:`${Regra}. Comece pelo ${tras?'maior':'menor'} de todos`;
+  const nums=mistura(seq),ped=h('p',{cl:'pede',role:'status'},pede());
+  const bs=nums.map((x,i)=>h('button',{cl:'num',on(){const b=bs[i];if(b.classList.contains('feito'))return;if(x===seq[v]){b.classList.remove('dica');b.classList.add('feito');v++;som(400+v*12,.08);c.prog(`${v} de ${N}`);if(v===N){somCerto();c.depois(()=>c.fim(1-e/N*1.5,e?`Você achou os ${N} números, com ${e} ${e===1?'engano ou dica':'enganos ou dicas'}.`:`Você achou os ${N} números sem nenhum engano.`),700)}else ped.textContent=pede()}
     else{e++;somErro();b.classList.add('nao');c.depois(()=>b.classList.remove('nao'),600)}}},String(x)));
-  c.prog(`0 de ${N}`);c.poe(ped,h('div',{cl:'grade',css:`grid-template-columns:repeat(${cols},auto);--t:min(calc((100vh - 15rem)/${lin} - .5rem),calc((100vw - 1.4rem)/${cols} - .5rem),6rem)`},bs),bt('Dica',()=>{const b=bs[nums.indexOf(v)];if(b&&!b.classList.contains('dica')){e++;b.classList.add('dica')}}))}});
+  c.prog(`0 de ${N}`);c.poe(ped,h('div',{cl:'grade',css:`grid-template-columns:repeat(${cols},auto);--t:min(calc((100vh - 15rem)/${lin} - .5rem),calc((100vw - 1.4rem)/${cols} - .5rem),6rem)`},bs),bt('Dica',()=>{const b=bs[nums.indexOf(seq[v])];if(b&&!b.classList.contains('dica')){e++;b.classList.add('dica')}}))}});
 
 jogo({id:'setas',cat:'ate',ic:'➜',nome:'Direção das setas',como:['Seta AZUL: clique no mesmo lado para onde ela aponta.','Seta LARANJA: clique no lado contrário. Ela aparece a partir do nível 3.','Também funciona com as setas do teclado.'],inicia(c){
   const S=[['↑','Cima',2,'ArrowUp'],['→','Direita',3,'ArrowRight'],['↓','Baixo',0,'ArrowDown'],['←','Esquerda',1,'ArrowLeft']],R=10+c.n;let r=0,ok=0,d,inv,pode=false,ant=-1;
@@ -614,7 +620,8 @@ const TINTAS=['#1d3557','#8a2a5d','#0b6b62','#9c3416','#5a3da3','#2254a3','#3566
 const nivelFuga=n=>n<=20?{N:[5,6,6,7,8,9,10,11,12,13,13,14,14,15,15,16,16,17,17,18][n-1],mx:[3,3,4,4,4,5,5,5,6,6,6,7,7,7,8,8,8,9,9,10][n-1],reta:n>10?.3:.55,aperto:0,quadros:1}
   :n<=30?{N:18,mx:9,reta:.3,aperto:.28+.04*(n-20),quadros:3}
   :n<=40?{N:18,mx:9,reta:.3,aperto:.68+.008*(n-30),quadros:n<=35?4:5}
-  :{N:18,mx:n<=45?9:8,reta:.3,aperto:.76+.008*(n-40),quadros:n<=43?6:n<=47?7:8};
+  :n<=50?{N:18,mx:n<=45?9:8,reta:.3,aperto:.76+.008*(n-40),quadros:n<=43?6:n<=47?7:8}
+  :{N:18,mx:n<=55?8:7,reta:.3,aperto:.84+.005*(n-50),quadros:8+Math.ceil((n-50)*.6)};
 /* Passos encadeados: tira de cada vez todas as setas livres e conta quantas rodadas foram precisas. */
 function ondasFuga({N,A,oc,raio}){const o=[...oc];let viv=A,ondas=0,livres=0;while(viv.length){const l=viv.filter(a=>raio(a).every(k=>o[k]<0));if(!l.length)return{ondas:-1,livres:0};if(!ondas)livres=l.length;ondas++;l.forEach(a=>a.p.forEach(x=>o[x[0]*N+x[1]]=-1));viv=viv.filter(a=>!l.includes(a))}return{ondas,livres}}
 function geraFuga(n,maxN){const {N:alvo,mx,reta,aperto,quadros}=nivelFuga(n),N=Math.min(maxN,alvo),den=(l,q)=>l>=0&&q>=0&&l<N&&q<N,T=N*N*30;
@@ -632,11 +639,11 @@ function geraFuga(n,maxN){const {N:alvo,mx,reta,aperto,quadros}=nivelFuga(n),N=M
     }while(A.length<Math.min(4,N));return{N,A,oc,raio}};
   let melhor=um1();if(quadros>1){const nota=g=>{const x=ondasFuga(g);return x.ondas-12*x.livres/g.A.length+8*g.oc.filter(k=>k>=0).length/g.oc.length};let m=nota(melhor);for(let k=1;k<quadros;k++){const g=um1(),v=nota(g);if(v>m){m=v;melhor=g}}}
   return melhor}
-jogo({id:'fuga',cat:'rac',ic:'↗\ufe0e',nome:'Setas em fuga',max:50,como:['Cada seta sai do quadro andando para a frente, na direção da ponta.','Clique em uma seta que tenha o caminho livre até a borda. Se outra seta estiver no caminho, ela não sai.','Tire todas as setas do quadro.','São 50 níveis. Do 11 em diante as setas ficam mais longas e com mais curvas. Do 21 em diante, uma prende a outra e poucas começam livres.'],inicia(c){
+jogo({id:'fuga',cat:'rac',ic:'↗\ufe0e',nome:'Setas em fuga',max:60,como:['Cada seta sai do quadro andando para a frente, na direção da ponta.','Clique em uma seta que tenha o caminho livre até a borda. Se outra seta estiver no caminho, ela não sai.','Tire todas as setas do quadro.','São 60 níveis. Do 11 em diante as setas ficam mais longas e com mais curvas. Do 21 em diante, uma prende a outra e poucas começam livres.'],inicia(c){
   /* O tamanho do quadro também respeita a tela, para os pontos não ficarem pequenos demais para o dedo ou o mouse; o zoom ajuda nos quadros cheios. */
   const rem=parseFloat(getComputedStyle(document.documentElement).fontSize),px=Math.min(innerWidth*.94,innerHeight-15.5*rem,36*rem);
   const {N,A,oc,raio}=geraFuga(c.n,Math.max(5,Math.floor(px/(TOQUE||celular()?26:22))));
-  const svg=sv('svg',{viewBox:`0 0 ${N} ${N}`,class:'quadro'}),ret=h('div',{cl:'retorno',role:'status'});let erros=0,dicas=0,resta=A.length;
+  const svg=sv('svg',{viewBox:`0 0 ${N} ${N}`,class:'quadro'}),ret=h('div',{cl:'retorno',role:'status'});let erros=0,dicas=0,resta=A.length,saida=0;/* saida: quando a última seta em movimento termina de sair */
   for(let k=0;k<N*N;k++)svg.append(sv('circle',{cx:k%N+.5,cy:Math.floor(k/N)+.5,r:.05,fill:'#a9b8c8'}));
   A.forEach((a,i)=>{const pts=a.p.map(([l,q])=>`${q+.5},${l+.5}`).join(' '),[l,q]=a.p.at(-1),x=q+.5,y=l+.5,dx=a.d[1],dy=a.d[0],cor=TINTAS[i%TINTAS.length];
     const ponta=[[x+dx*.42,y+dy*.42],[x-dx*.02-dy*.26,y-dy*.02+dx*.26],[x-dx*.02+dy*.26,y-dy*.02-dx*.26]].map(v=>v.join(',')).join(' ');
@@ -656,8 +663,8 @@ jogo({id:'fuga',cat:'rac',ic:'↗\ufe0e',nome:'Setas em fuga',max:50,como:['Cada
       linha.setAttribute('points',pts.map(p=>p[0].toFixed(3)+','+p[1].toFixed(3)).join(' '));tri.setAttribute('transform',`translate(${(a.d[1]*s).toFixed(3)},${(a.d[0]*s).toFixed(3)})`);
       if(s<fimS)requestAnimationFrame(passo);else a.g.classList.add('some')})(t0);return fimS/VEL}
   function toca(i){const a=A[i];if(a.fora)return;limpa();ret.className='retorno';ret.textContent='';const b=raio(a).find(k=>oc[k]>=0);
-    if(b==null){a.fora=true;resta--;a.p.forEach(x=>oc[x[0]*N+x[1]]=-1);const dura=anda(a);som(500+(A.length-resta)*12,.1);
-      c.prog(resta===1?'1 seta':`Faltam ${resta}`);if(!resta){somCerto();c.prog('Pronto!');c.depois(()=>c.fim(1-erros*.1-dicas*.1,erros?`Você tirou as ${A.length} setas, com ${erros} ${erros===1?'seta bloqueada':'setas bloqueadas'}.`:`Você tirou as ${A.length} setas sem nenhum bloqueio.`),dura+500)}}
+    if(b==null){a.fora=true;resta--;a.p.forEach(x=>oc[x[0]*N+x[1]]=-1);saida=Math.max(saida,performance.now()+anda(a));som(500+(A.length-resta)*12,.1);
+      c.prog(resta===1?'1 seta':`Faltam ${resta}`);if(!resta){somCerto();c.prog('Pronto!');c.depois(()=>c.fim(1-erros*.1-dicas*.1,erros?`Você tirou as ${A.length} setas, com ${erros} ${erros===1?'seta bloqueada':'setas bloqueadas'}.`:`Você tirou as ${A.length} setas sem nenhum bloqueio.`),saida-performance.now()+500)}}
     else{erros++;somErro();a.g.classList.add('nao');A[oc[b]].g.classList.add('bloq');ret.classList.add('nao');ret.textContent='Esta seta está bloqueada pela seta marcada em amarelo.';c.depois(()=>{if(!a.fora)limpa()},2200)}}
   const dica=()=>{limpa();const a=A.find(livre);if(!a)return;dicas++;a.g.classList.add('dica');ret.className='retorno';ret.textContent='A seta marcada em amarelo tem o caminho livre.'};
   c.prog(`Faltam ${A.length}`);c.poe(h('p',{cl:'pede'},'Clique em uma seta com o caminho livre'),svg,ret,bt('Dica',dica));c.convida()}});
