@@ -56,7 +56,8 @@ h1,h2,h3,p{margin:0}
 .cartaz .linha{margin-top:1.1rem}
 /* chances, tempo, tentativas e pedidos das bolinhas */
 .barra .vidas{font-weight:700;white-space:nowrap;font-size:1.05rem}
-.placar{display:flex;align-items:center;gap:.8rem}
+.placar{display:flex;align-items:center;gap:.9rem}.placar .sub{display:flex;align-items:center;justify-content:center;gap:.7rem;white-space:nowrap}
+.barra .relogio{font-weight:700;font-size:1.05rem;font-variant-numeric:tabular-nums}
 .barra .vidas.perde{animation:t .3s}
 .tentou{min-height:3.4rem;max-width:40rem;font-size:1.05rem;font-weight:600;color:var(--suave)}
 .tentou span{display:inline-block;margin:.15rem .2rem;padding:.1rem .6rem;border:2px solid var(--linha);border-radius:.4rem;background:var(--papel);color:var(--tinta);letter-spacing:.05em}
@@ -89,6 +90,10 @@ html[data-letra="3"] .op.txt{min-height:3rem}html[data-letra="3"] .ops:has(.txt)
 .op.certa,.item.certa{border-color:var(--certo)!important;background:var(--certo-f)!important;color:#0d4a2d}
 .op.errada,.item.errada{border-color:var(--erro)!important;background:var(--erro-f)!important;color:#7c1610}
 .op.cesto{border:6px solid var(--k)!important;border-top-width:1.2rem!important}
+.op.obj{flex:0 1 min(14rem,31%);min-width:0;padding:.4rem .5rem;font-size:1.1rem;font-weight:600;line-height:1.2}.op.obj .e{display:block;font-size:min(2.3rem,7vh);line-height:1.25}.ops:has(.obj:nth-child(4):last-child) .obj{flex-basis:min(13rem,23%)}
+.ops:has(.cesto:nth-child(6)){gap:.6rem}.ops:has(.cesto:nth-child(6)) .cesto{min-width:0;padding:.3rem .9rem;min-height:3.4rem;font-size:1.3rem}
+@media (orientation:portrait){.ops:has(.obj:nth-child(4):last-child) .obj{flex-basis:44%}}
+@media (max-width:600px){.ops:has(.obj:nth-child(4)) .obj{flex:0 1 calc(50% - .3rem);min-width:0;font-size:1rem}.ops:has(.cesto:nth-child(6)){gap:.45rem}.ops:has(.cesto:nth-child(6)) .cesto{flex:0 1 7.5rem;min-width:7.5rem;min-height:3.1rem;padding:.2rem .3rem;font-size:1.2rem;border-top-width:.8rem!important}}
 .op.cesto.certa{outline:6px solid var(--certo);outline-offset:4px}.op.cesto.errada{opacity:.55}
 .retorno{min-height:3rem;font-size:1.15rem;font-weight:600;display:flex;gap:1rem;align-items:center;justify-content:center;flex-wrap:wrap}
 .retorno.ok{color:var(--certo)}.retorno.nao{color:var(--erro)}
@@ -209,6 +214,9 @@ table{font-size:.85rem}td,th{padding:.35rem .25rem}
 @media (orientation:portrait) and (max-width:1100px){.tubos.muitos{--b:min(3.2rem,5.6vh,8.6vw)}}
 .mesa .fila.larga{grid-template-columns:repeat(9,var(--cw))}.mesa.emp .fila.larga{gap:calc(var(--cw)*.1)}
 .casas8{grid-column:3/-1;display:flex;justify-content:space-between;margin-left:calc(var(--cw)*.12)}.casas8>*+*{margin-left:calc(var(--cw)*-.2)}
+/* Barra do jogo em tela em pé: placar empilhado e letra limitada, para o relógio, as chances e os botões sempre caberem. */
+@media (orientation:portrait) and (max-width:1100px){.barra.jogando .placar{flex-direction:column;gap:0;line-height:1.2;text-align:center}.barra.jogando .bt,.barra.jogando .prog,.barra.jogando .relogio,.barra.jogando .vidas{font-size:min(1rem,21px)}.barra.jogando .bt{flex:none}.barra.jogando h1{font-size:min(1.15rem,24px);min-width:0;line-height:1.15}}
+@media (max-width:600px){.barra.jogando .relogio,.barra.jogando .vidas{font-size:16px}.barra.jogando .placar .sub{gap:7px}}
 .mesa.emp{padding:.35rem;gap:.5rem}
 .mesa.emp .carta .c{font-size:calc(var(--cw)*.43);left:calc(var(--cw)*.05);letter-spacing:-.05em}
 .mesa.emp .carta .m{font-size:calc(var(--cw)*.6)}
@@ -232,7 +240,7 @@ table{font-size:.85rem}td,th{padding:.35rem .25rem}
 .lupa.lm{align-self:stretch;flex:1;display:flex;flex-direction:column}
 .lupa .tudo{display:flex;flex-direction:column;align-items:center;gap:inherit}.lupa.lt{align-self:stretch}
 .barra .bt,.barra .prog{white-space:nowrap}.barra .zoom{padding:.35rem .6rem}
-@media (max-width:600px){.barra.jogando{padding:.4rem;gap:.35rem}.barra.jogando .bt{padding:.3rem .55rem;font-size:.92rem}.barra.jogando .prog{font-size:.92rem}}
+@media (max-width:600px){.barra.jogando{padding:.4rem;gap:6px}.barra.jogando .bt{padding:.3rem 9px;font-size:16.5px}.barra.jogando .prog{font-size:16px}}
 .quadro .some{opacity:0;pointer-events:none}
 .quadro .gira{transition:transform .3s ease}
 @media (prefers-reduced-motion:reduce){.quadro g.peca{transition:none!important}.quadro.esc g.nao{animation:none}}
@@ -297,7 +305,21 @@ const PERG=[['Em que mês se comemora o Natal?','Dezembro','Janeiro','Novembro',
 const faixa=(l,n)=>l.slice((n-1)*3,(n-1)*3+24);
 const LIXO=[['📰','Jornal','Papel'],['📦','Caixa de papelão','Papel'],['✉️','Envelope','Papel'],['📓','Caderno usado','Papel'],['🥤','Copo plástico','Plástico'],['🧴','Frasco de xampu','Plástico'],['🛍️','Sacola plástica','Plástico'],['🍾','Garrafa de vidro','Vidro'],['🍷','Taça de vidro','Vidro'],['🍯','Pote de vidro vazio','Vidro'],['🍌','Casca de banana','Orgânico'],['🍎','Resto de maçã','Orgânico'],['🥚','Casca de ovo','Orgânico'],['🍂','Folhas secas','Orgânico'],['🥫','Lata de conserva','Metal'],['🥄','Colher de metal','Metal'],['🔩','Parafuso','Metal']];
 
-const CESTOS={'Papel':'#1f5fb0','Plástico':'#b8231c','Orgânico':'#70452a','Vidro':'#1b7a3d','Metal':'#f2c200'};
+/* Níveis 11 a 20. O 4º valor explica os objetos que confundem. Fontes: Resolução CONAMA 275/2001 (cores) e listas de recicláveis e não recicláveis do INT (gov.br).
+   Ficaram de fora os objetos em que as fontes divergem, como lâmpada fluorescente e lata de inseticida. */
+const LIXO2=[
+ ['🗞️','Revista velha','Papel'],['📖','Folhas de caderno','Papel'],['📄','Folha de rascunho','Papel'],['📅','Calendário de papel','Papel'],['👟','Caixa de sapato','Papel'],['💌','Carta antiga','Papel'],['🧻','Rolo de papelão do papel higiênico','Papel','O rolo limpo é papelão.'],['🍕','Caixa de pizza sem gordura','Papel','Limpa, ela é papelão reciclável.'],
+ ['🥤','Garrafa PET de refrigerante','Plástico'],['🧴','Frasco de detergente vazio','Plástico'],['🍦','Pote de sorvete vazio','Plástico'],['🧈','Pote de margarina vazio','Plástico'],['💧','Galão de água vazio','Plástico'],['🖊️','Caneta sem tinta','Plástico','Sem a tinta, ela é plástico.'],['🪁','Brinquedo de plástico quebrado','Plástico'],
+ ['🍷','Garrafa de vinho','Vidro'],['🌸','Frasco de perfume vazio','Vidro','O frasco de perfume é de vidro.'],['🥃','Copo de vidro trincado','Vidro'],['🍅','Vidro de molho de tomate vazio','Vidro'],['☕','Vidro de café solúvel vazio','Vidro'],['🍾','Garrafa de azeite de vidro','Vidro'],
+ ['🥫','Lata de refrigerante','Metal'],['🐟','Lata de sardinha vazia','Metal'],['🔑','Chave velha','Metal'],['🍴','Garfo de metal torto','Metal'],['🔧','Ferramenta enferrujada','Metal'],['🍺','Tampinha de garrafa de cerveja','Metal','A garrafa é de vidro, mas a tampinha é de metal.'],['🍫','Papel-alumínio limpo','Metal','Tem papel no nome, mas é alumínio.'],['🍱','Marmitex de alumínio vazio','Metal'],
+ ['🍊','Casca de laranja','Orgânico'],['☕','Borra de café','Orgânico'],['🍞','Pão mofado','Orgânico'],['🥕','Casca de cenoura','Orgânico'],['🌽','Sabugo de milho','Orgânico'],['🥜','Casca de amendoim','Orgânico'],['🌹','Flores murchas','Orgânico'],['🍉','Casca de melancia','Orgânico'],['🍗','Osso de frango','Orgânico','Osso é resto de comida.'],['🐟','Espinha de peixe','Orgânico','Espinha é resto de comida.'],
+ ['👶','Fralda descartável usada','Não reciclável'],['🧻','Papel higiênico usado','Não reciclável','Papel sujo não serve para reciclar.'],['🧽','Esponja de louça velha','Não reciclável','A esponja mistura materiais.'],['🍽️','Prato de porcelana quebrado','Não reciclável','Porcelana não é vidro.'],['🏺','Vaso de cerâmica quebrado','Não reciclável','Cerâmica não é vidro.'],['📷','Fotografia velha','Não reciclável','O papel de foto tem produtos químicos.'],['🏷️','Etiqueta adesiva','Não reciclável','A cola atrapalha a reciclagem.'],['🍬','Papel de bala','Não reciclável','Parece papel, mas não dá para reciclar.'],['👓','Óculos quebrados','Não reciclável','Óculos misturam materiais.'],['💇','Espelho quebrado','Não reciclável','O espelho tem uma camada que não é vidro.'],
+ ['🔋','Pilha usada','Perigoso'],['📱','Bateria de celular','Perigoso'],['🚗','Bateria de carro','Perigoso'],['⌚','Bateria de relógio','Perigoso','É pequena, mas tem produto tóxico.'],['🛢️','Óleo de motor usado','Perigoso'],['🎨','Resto de tinta a óleo','Perigoso'],['🐀','Veneno de rato','Perigoso'],['⛽','Resto de gasolina','Perigoso'],
+ ['🪑','Cadeira de madeira quebrada','Madeira'],['🚪','Porta velha de madeira','Madeira'],['🖼️','Moldura de madeira','Madeira'],['🧹','Cabo de vassoura de madeira','Madeira'],['📏','Régua de madeira','Madeira'],['🛏️','Estrado de cama de madeira','Madeira'],['🥄','Colher de pau','Madeira','Pau é madeira.'],
+ ['💉','Seringa usada','Saúde'],['🩹','Curativo usado no hospital','Saúde'],['😷','Máscara usada no hospital','Saúde'],['🧤','Luva usada no hospital','Saúde'],['🩸','Bolsa de sangue vazia','Saúde'],['💉','Agulha de injeção usada','Saúde','É de metal, mas pode transmitir doenças.']];
+/* As cinco primeiras cores são dos níveis 1 a 10; do 12 ao 15 entra uma por nível. */
+const CESTOS={'Papel':'#1f5fb0','Plástico':'#b8231c','Orgânico':'#70452a','Vidro':'#1b7a3d','Metal':'#f2c200','Não reciclável':'#8a949d','Perigoso':'#f07800','Madeira':'#111','Saúde':'#fff'};
+const CORCESTO={'Papel':'azul','Plástico':'vermelho','Orgânico':'marrom','Vidro':'verde','Metal':'amarelo','Não reciclável':'cinza','Perigoso':'laranja','Madeira':'preto','Saúde':'branco'};
 
 /* ===== Estrutura das telas ===== */
 let atual=null,circ=null;
@@ -364,12 +386,13 @@ function lupa(area,botao){let q,cx,s=1,x=0,y=0,moveu=false,ini=null;const MAX=4;
   return monta}
 const AJUDAZOOM=TOQUE?'ZOOM: afaste dois dedos para ampliar e arraste para passear pelo quadro. O botão 🔍 também amplia e volta ao normal.':'ZOOM: o botão 🔍 amplia o quadro e volta ao normal. Ampliado, arraste para passear. Ctrl com a roda do mouse também funciona.';
 const duracao=s=>s<60?`${s} s`:s<3600?`${Math.floor(s/60)} min${s%60?` ${s%60} s`:''}`:`${Math.floor(s/3600)} h ${Math.floor(s%3600/60)} min`;
-/* O tempo só é mostrado no fim, sem apressar ninguém, e para quando o app sai da tela. */
+/* O relógio anda no alto durante a partida e para quando o app sai da tela. Não há limite de tempo. */
+const relogioTxt=s=>(s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.floor(s/60))+':'+String(s%60).padStart(2,'0');
 document.addEventListener('visibilitychange',()=>atual?.pausa?.(document.hidden));
 /* Chances: cada erro (somErro) gasta uma. Jogo com "semErro" não usa; "folga" multiplica o limite; c.renova() devolve todas. */
 const AJUDACHANCES=()=>`CHANCES: o ♥ no alto mostra quantos erros ainda pode cometer. Quando acabam, é preciso começar de novo. Em Ajustes dá para mudar para 3, 5 ou sem limite.`;
-function joga(g){const zoom=bt('🔍+',null,'zoom'),limite=g.semErro?0:D.chances*(g.folga||1),vidas=h('span',{cl:'vidas',role:'status'}),prog=h('span',{cl:'prog'}),area=h('main',{cl:'area'});
-  tela(corDe(g),h('header',{cl:'barra jogando'},bt('← Início',()=>janela('Quer sair deste jogo?',[g.semNivel&&g.longo?'A partida fica guardada para continuar depois.':'Esta partida não será contada.'],[['Continuar jogando',null,'forte'],['Sair',inicio]])),h('h1',{},g.nome),h('span',{cl:'placar'},prog,limite?vidas:null),zoom,bt('? Ajuda',()=>janela('Como jogar',[...g.como,limite?AJUDACHANCES():null,AJUDAZOOM].filter(Boolean),[['Entendi',null,'forte']]))),area);
+function joga(g){const zoom=bt('🔍+',null,'zoom'),limite=g.semErro?0:D.chances*(g.folga||1),vidas=h('span',{cl:'vidas',role:'status'}),relogio=h('span',{cl:'relogio',role:'timer','aria-label':'Tempo de jogo'}),prog=h('span',{cl:'prog'}),area=h('main',{cl:'area'});
+  tela(corDe(g),h('header',{cl:'barra jogando'},bt('← Início',()=>janela('Quer sair deste jogo?',[g.semNivel&&g.longo?'A partida fica guardada para continuar depois.':'Esta partida não será contada.'],[['Continuar jogando',null,'forte'],['Sair',inicio]])),h('h1',{},g.nome),h('span',{cl:'placar'},prog,h('span',{cl:'sub'},relogio,limite?vidas:null)),zoom,bt('? Ajuda',()=>janela('Como jogar',[...g.como,limite?AJUDACHANCES():null,AJUDAZOOM].filter(Boolean),[['Entendi',null,'forte']]))),area);
   const lente=lupa(area,zoom);let resta=limite,ms=0,desde=performance.now();
   const pinta=()=>{vidas.textContent='♥\ufe0e '+resta;vidas.setAttribute('aria-label',resta===1?'1 chance':resta+' chances')};pinta();
   const c=atual={vivo:true,ts:[],area,n:niv(g),prog:t=>prog.textContent=t,
@@ -378,13 +401,13 @@ function joga(g){const zoom=bt('🔍+',null,'zoom'),limite=g.semErro?0:D.chances
     /* Nos quadros com peças pequenas, lembra do zoom nas três primeiras vezes. */
     convida(){if((TOQUE||celular())&&c.n>4&&(D.zoom||0)<3){D.zoom=(D.zoom||0)+1;salva();aviso('Afaste os dedos para ampliar')}},
     pausa(sim){if(sim){if(desde!=null)ms+=performance.now()-desde;desde=null}else if(desde==null)desde=performance.now()},
-    seg:()=>Math.round((ms+(desde==null?0:performance.now()-desde))/1000),tempo(s){ms=s*1000;if(desde!=null)desde=performance.now()},
+    seg:()=>Math.floor((ms+(desde==null?0:performance.now()-desde))/1000),tempo(s){ms=s*1000;if(desde!=null)desde=performance.now()},
     renova(){if(!c.perdeu){resta=limite;pinta()}},
     erro(){if(!limite||c.perdeu)return;resta--;pinta();vidas.classList.remove('perde');void vidas.offsetWidth;vidas.classList.add('perde');
       if(resta===1)aviso('Atenção: resta 1 chance.');if(resta)return;
       c.perdeu=true;area.inert=true;area.style.pointerEvents='none';document.onkeydown=null;c.depois(()=>semChances(g),1800)},
     fim(nota){if(c.vivo&&!c.perdeu)resultado(g,Math.max(0,Math.min(1,nota)),c.seg())}};
-  g.inicia(c)}
+  const anda=()=>{relogio.textContent='⏱\ufe0e '+relogioTxt(c.seg())};g.inicia(c);anda();const tique=setInterval(()=>{if(c.vivo)anda();else clearInterval(tique)},250)}
 /* Acabaram as chances: a partida não conta e o nível não é marcado como concluído. */
 function semChances(g){const n=niv(g),vai=k=>{if(!g.semNivel)D.nivel[g.id]=k;salva();joga(g)};let pula=null;
   if(circ)pula=bt('Pular este exercício',()=>{circ.feitos++;salva();if(circ.feitos>=circ.ids.length)inicio();else abre(J.find(x=>x.id===circ.ids[circ.feitos]))},'grande');
@@ -492,12 +515,39 @@ jogo({id:'setas',cat:'ate',ic:'➜',nome:'Direção das setas',como:['Seta AZUL:
   document.onkeydown=e=>{const i=S.findIndex(s=>s[3]===e.key);if(i>=0&&!document.querySelector('.veu')){e.preventDefault();resp(i)}};
   c.poe(h('p',{cl:'pede'},c.n>=3?'Azul: mesmo lado. Laranja: lado contrário.':'Clique no lado para onde a seta aponta.'),el,h('div',{cl:'cruz'},b(0,'1/2'),b(3,'2/1'),b(2,'2/2'),b(1,'2/3')),ret);prox()}});
 
-jogo({id:'diferente',cat:'ate',ic:'🔍',nome:'Ache o diferente',como:['Todas as figuras são iguais, menos uma.','Encontre a figura diferente e clique nela.'],inicia(c){
+/* Ache o diferente, níveis 11 a 20: figuras desenhadas. Cada tipo recebe d (0 no nível 11, 9 no 20) e devolve [desenho comum, desenho diferente, o que mudou].
+   TIPOSDIF guarda o nível em que cada tipo começa. */
+const TINTADIF=['#b8231c','#1f5fb0','#1b7a3d','#8a4b00','#6b3fa0'];
+/* Figuras sem simetria: servem para girar e para virar ao contrário. */
+const VIRADIF=['<path d="M30 10V90"/><path fill="currentColor" d="M34 12L82 32L34 54Z"/>','<path fill="currentColor" d="M12 50A38 38 0 0 1 88 50Z"/><path d="M50 50V76A12 12 0 0 0 74 76"/>','<ellipse fill="currentColor" cx="37" cy="78" rx="14" ry="10"/><path d="M52 78V14C56 34 78 34 76 58"/>','<rect fill="currentColor" x="16" y="26" width="46" height="52" rx="6"/><path d="M62 38H74A12 12 0 0 1 74 64H62"/>','<circle cx="26" cy="46" r="15"/><path d="M41 46H88M66 46V66M84 46V62"/>','<ellipse fill="currentColor" cx="42" cy="50" rx="30" ry="20"/><path fill="currentColor" d="M68 50L88 32V68Z"/><circle fill="#fff" stroke="none" cx="28" cy="45" r="6"/>'];
+/* Um detalhe muda: x é verdadeiro na figura diferente. */
+const DETALHEDIF=[
+  x=>`<g stroke="none"><circle cx="50" cy="20" r="14" fill="#16263a"/><circle cx="50" cy="56" r="36" fill="#d1281e"/><path d="M48 20H52V92H48Z" fill="#16263a"/><g fill="#16263a"><circle cx="33" cy="44" r="7"/><circle cx="67" cy="44" r="7"/><circle cx="33" cy="68" r="7"/>${x?'':'<circle cx="67" cy="68" r="7"/>'}</g></g>`,
+  x=>`<g stroke="none"><path d="M8 48L50 10L92 48Z" fill="#b8231c"/><path d="M18 48H82V90H18Z" fill="#e9b872"/><path d="M28 60H46V90H28Z" fill="#70452a"/>${x?'':'<path d="M56 58H74V74H56Z" fill="#1f5fb0"/>'}</g>`,
+  x=>`<g stroke="#16263a" stroke-width="6"><circle cx="50" cy="50" r="40" fill="#ffd166"/><path d="M34 34V46${x?'M58 40H72':'M66 34V46'}M30 62Q50 82 70 62"/></g>`,
+  x=>`<g stroke="#16263a"><circle cx="50" cy="50" r="40" fill="#fff"/><path d="M50 50V22M50 50${x?'H30':'H70'}"/></g>`,
+  x=>`<g stroke="none"><path d="M43 60H57V94H43Z" fill="#70452a"/><circle cx="50" cy="40" r="34" fill="#1b7a3d"/><g fill="#ffd166"><circle cx="36" cy="28" r="7"/><circle cx="64" cy="28" r="7"/><circle cx="36" cy="54" r="7"/>${x?'':'<circle cx="64" cy="54" r="7"/>'}</g></g>`,
+  x=>`<g stroke="none"><path d="M6 72V52L22 48L32 26H70L82 48L94 54V72Z" fill="#1f5fb0"/><path d="M36 32H48V48H29Z" fill="#fff"/>${x?'':'<path d="M54 32H67L74 48H54Z" fill="#fff"/>'}<circle cx="28" cy="74" r="11" fill="#16263a"/><circle cx="73" cy="74" r="11" fill="#16263a"/></g>`];
+const FORMADIF=['<circle cx="50" cy="50" r="40"/>','<path d="M50 88C10 58 8 36 18 22C30 8 46 14 50 28C54 14 70 8 82 22C92 36 90 58 50 88Z"/>','<path d="M50 6L62 38L96 39L69 60L78 93L50 74L22 93L31 60L4 39L38 38Z"/>','<rect x="14" y="14" width="72" height="72" rx="10"/>'];
+const TIPOSDIF=[
+  [11,d=>{const flor=k=>`<g stroke="none">${[...Array(k)].map((_,i)=>`<ellipse cx="50" cy="23" rx="${k>6?9:11}" ry="18" transform="rotate(${i*360/k} 50 50)"/>`).join('')}<circle cx="50" cy="50" r="12" fill="#ffd166"/></g>`,a=d<5?rnd(4,5):rnd(5,6),b=a+(d<5?2:1);return[flor(a),flor(b),'Tinha outro número de pétalas.',1]}],
+  [11,()=>{const f=um(DETALHEDIF);return[f(false),f(true),'Um detalhe era diferente.']}],
+  [12,d=>{const f=um(VIRADIF);return[f,`<g transform="rotate(${um([1,-1])*(90-5*(d-1))} 50 50)">${f}</g>`,'Estava inclinada.']}],
+  [13,()=>{const f=um(VIRADIF);return[f,`<g transform="translate(100 0) scale(-1 1)">${f}</g>`,'Estava virada para o outro lado.']}],
+  [14,d=>{const f=r=>`<rect x="10" y="10" width="80" height="80" rx="14"/><circle fill="currentColor" stroke="none" cx="50" cy="50" r="${r}"/>`,g=27*(.58+.02*(d-3));return[f(27),f(g),'A bolinha de dentro tinha outro tamanho.',1]}],
+  [15,d=>{const m=um([0,215,140,275]),f=um(FORMADIF),cor=l=>`<g stroke="none" fill="hsl(${m} 60% ${l}%)">${f}</g>`;return[cor(32),cor(32+30-2*(d-4)),'A cor era mais clara ou mais escura.',1]}]];
+const desenhoDif=(s,cor)=>{const e=sv('svg',{viewBox:'0 0 100 100','aria-hidden':'true',fill:'none',stroke:'currentColor','stroke-width':8,'stroke-linecap':'round','stroke-linejoin':'round',style:`display:block;width:80%;height:80%;overflow:visible;color:${cor}`});e.innerHTML=s;const g=s.startsWith('<g stroke="none"><ellipse')?e.firstChild:null;if(g)g.setAttribute('fill',cor);return e};
+/* Oito quadros: três do tipo que estreia no nível e os outros repartidos entre os que já apareceram. O 4º valor indica que os dois desenhos podem trocar de papel. */
+function quadrosDif(n){const pode=TIPOSDIF.filter(x=>x[0]<=n),novo=pode.filter(x=>x[0]===n),l=[];while(novo.length&&l.length<3)l.push(um(novo));while(l.length<8)l.push(...mistura(pode).slice(0,8-l.length));
+  return mistura(l).map(([,f])=>{let [a,b,o,troca]=f(n-11);if(troca&&Math.random()<.5)[a,b]=[b,a];return[a,b,o,um(TINTADIF)]})}
+jogo({id:'diferente',cat:'ate',ic:'🔍',nome:'Ache o diferente',max:20,como:['Todas as figuras são iguais, menos uma.','Encontre a figura diferente e clique nela.','A partir do nível 11 a diferença é pequena: um detalhe, a posição, o lado, o tamanho ou a cor. Depois de achar, o jogo conta o que era.'],inicia(c){
   const F=[['🐶','🐱'],['🍎','🍅'],['⭐','🌙'],['🚗','🚌'],['🌻','🌹'],['☀️','🌙']],M=[['🍋','🍌'],['🐰','🐭'],['🍇','🍒'],['🙂','☹️'],['O','Q'],['E','F'],['N','Z'],['8','B']],X=[['M','W'],['6','9'],['b','d'],['p','q'],['O','C'],['P','R'],['V','Y'],['I','J'],['3','8']];
-  const L=c.n<=3?F:c.n<=6?M:X,t=Math.min(celular()?6:8,[3,4,4,4,5,5,6,6,7,8][c.n-1]),R=8;let r=0,ok=0;const ps=[...mistura(L),...mistura(L)];
-  (function prox(){if(r===R)return c.fim(ok/R,`Você achou ${ok} de ${R} de primeira.`);const p=mistura(ps[r]);r++;c.prog(`${r} de ${R}`);const k=rnd(0,t*t-1);let lim=true;const ret=h('div',{cl:'retorno',role:'status'});let acabou=false;
-    const bs=[...Array(t*t)].map((_,i)=>h('button',{cl:'item dif',on(){if(acabou)return;if(i===k){acabou=true;if(lim)ok++;somCerto();bs[i].classList.add('certa');ret.className='retorno ok';ret.textContent='✓ '+um(ELOGIO);c.depois(prox,1000)}else{lim=false;somErro();bs[i].classList.add('errada');ret.textContent='Essa é igual às outras. Continue procurando.'}}},i===k?p[1]:p[0]));
-    c.poe(h('p',{cl:'pede'},'Qual é diferente das outras?'),h('div',{cl:'grade',css:`grid-template-columns:repeat(${t},auto);--t:min(calc((100vh - 13rem)/${t} - .35rem),calc((100vw - 1.4rem)/${t} - .35rem),6.5rem);gap:.35rem`},bs),ret)})()}});
+  const L=c.n<=3?F:c.n<=6?M:X,novo=c.n>10,R=8;let r=0,ok=0;const ps=novo?quadrosDif(c.n):[...mistura(L),...mistura(L)];
+  /* Do 11 em diante o quadro cresce para o lado que tem espaço: até 6 x 8 no celular, 8 x 10 nas outras telas. */
+  const cresce=c.n<14?0:c.n<17?1:2,t=novo?(celular()?6:emPe()?8:8+cresce):Math.min(celular()?6:8,[3,4,4,4,5,5,6,6,7,8][c.n-1]),lin=novo?(celular()?6+cresce:emPe()?8+cresce:8):t;
+  (function prox(){if(r===R)return c.fim(ok/R,`Você achou ${ok} de ${R} de primeira.`);const p=novo?ps[r]:mistura(ps[r]);r++;c.prog(`${r} de ${R}`);const k=rnd(0,t*lin-1);let lim=true;const ret=h('div',{cl:'retorno',role:'status'});let acabou=false;
+    const bs=[...Array(t*lin)].map((_,i)=>h('button',{cl:'item dif','aria-label':novo?'Figura '+(i+1):null,on(){if(acabou)return;if(i===k){acabou=true;if(lim)ok++;somCerto();bs[i].classList.add('certa');ret.className='retorno ok';ret.textContent='✓ '+um(ELOGIO)+(novo?' '+p[2]:'');c.depois(prox,novo?2200:1000)}else{lim=false;somErro();bs[i].classList.add('errada');ret.textContent='Essa é igual às outras. Continue procurando.'}}},novo?desenhoDif(p[i===k?1:0],p[3]):i===k?p[1]:p[0]));
+    c.poe(h('p',{cl:'pede'},'Qual é diferente das outras?'),h('div',{cl:'grade',css:`grid-template-columns:repeat(${t},auto);--t:min(calc((100vh - 13rem)/${lin} - .35rem),calc((100vw - 1.4rem)/${t} - .35rem),6.5rem);gap:.35rem`},bs),ret)})()}});
 
 const SVGNS='http://www.w3.org/2000/svg',sv=(t,a={},...f)=>{const e=document.createElementNS(SVGNS,t);for(const k in a)e.setAttribute(k,a[k]);e.append(...f);return e};
 const DIR4=[[0,1],[1,0],[0,-1],[-1,0]];
@@ -695,7 +745,22 @@ jogo({id:'bolinhas',cat:'rac',ic:'🧪',nome:'Separe as bolinhas',max:30,semErro
   const ajuda=()=>{const ch=JSON.stringify(t);let s=plano[ch];if(!s){s=resolveBola(t,ped);if(s){let q=t;s.forEach(([a,b,n],i)=>{plano[JSON.stringify(q)]=s.slice(i);q=moveBola(q,a,b,n)})}}
     sel=-1;if(s&&s.length){dicas++;dica=[s[0][0],s[0][1]];sel=s[0][0];qt=s[0][2];des_();aviso(`Leve ${qt===1?'1 bolinha':qt+' bolinhas'} para o outro tubo marcado.`)}else{des_();aviso('Daqui não há saída. Desfaça algumas jogadas ou use o tubo extra.')}};
   c.poe(st,cx,h('div',{cl:'linha'},des,bt('Recomeçar',()=>{t=JSON.parse(ini);if(ped)ped=[...ped0];hist=[];plano={};extra=false;sel=-1;dica=[];des_()}),bt('Dica',ajuda),ext));des_()}});
-jogo({id:'lixo',cat:'rac',ic:'♻\ufe0e',nome:'Separe o lixo',como:['Veja o objeto e clique no cesto certo da coleta seletiva.','As cores são as usadas no Brasil: azul para papel, vermelho para plástico, verde para vidro, amarelo para metal e marrom para orgânico.'],inicia(c){
+/* Separe o lixo, níveis 11 a 20. 11: objetos novos. 12 a 15: um cesto novo por nível. 16: objetos que confundem. 17: o cesto mostra só a cor.
+   18: achar o objeto do cesto pedido. 19: achar o intruso. 20: tudo misturado, com 6 objetos. */
+function perguntasLixo(n){const ks=Object.keys(CESTOS).slice(0,Math.min(9,n-6)),pode=mistura(LIXO2.filter(x=>ks.includes(x[2]))),usa=new Set(),R=10;
+  const diz=k=>`cesto ${CORCESTO[k]}, de ${k==='Não reciclável'?'não recicláveis':k==='Perigoso'?'produtos perigosos':k==='Saúde'?'serviços de saúde':k==='Orgânico'?'orgânicos':k.toLowerCase()}`,exp=x=>`${x[1]}: ${diz(x[2])}.${x[3]?' '+x[3]:''}`;
+  const tira=(k,f=()=>true)=>{const l=pode.filter(x=>(!k||x[2]===k)&&f(x)),x=l.find(y=>!usa.has(y))||l[0];usa.add(x);return x};
+  const cesto=(x,cor)=>({pede:cor?'Qual é a cor do cesto?':'Em qual cesto vai?',cl:'cesto',corpo:h('div',{},h('div',{css:'font-size:min(4.4rem,10vh);line-height:1.1'},x[0]),h('div',{cl:'enun'},x[1])),ops:ks.map(k=>({h:cor?CORCESTO[k].charAt(0).toUpperCase()+CORCESTO[k].slice(1):k,ok:k===x[2],css:`--k:${CESTOS[k]}${k==='Saúde'?';box-shadow:0 0 0 2px #47586c':''}`})),exp:exp(x)});
+  const placa=k=>h('div',{cl:'enun',css:`background:var(--papel);border:6px solid ${CESTOS[k]};border-top-width:1.1rem;border-radius:.7rem;padding:.3rem 1.4rem${k==='Saúde'?';box-shadow:0 0 0 2px #47586c':''}`},'Cesto '+CORCESTO[k]);
+  const ops=(l,certo)=>mistura(l).map(x=>({h:[h('span',{cl:'e'},x[0]),x[1]],ok:x===certo}));
+  const acha=(k,q)=>{const x=tira(k),o=mistura(ks.filter(y=>y!==k)).slice(0,q-1).map(y=>tira(y));return{pede:'Qual destes vai neste cesto?',cl:'obj',corpo:placa(k),ops:ops([x,...o],x),exp:exp(x)}};
+  const intruso=(k,q)=>{const x=tira(um(ks.filter(y=>y!==k))),o=mistura(pode.filter(y=>y[2]===k)).slice(0,q-1);return{pede:'Qual destes NÃO vai neste cesto?',cl:'obj',corpo:placa(k),ops:ops([x,...o],x),exp:exp(x)}};
+  /* Os cestos se revezam; o que estreia no nível aparece três vezes. */
+  const ordem=[];if(n>11&&n<16)ordem.push(ks.at(-1),ks.at(-1));while(ordem.length<R)ordem.push(...mistura(ks));const vez=mistura(ordem.slice(0,R));
+  const conf=n===16?mistura(pode.filter(x=>x[3])).slice(0,R):null;
+  return[R,i=>{const k=vez[i];if(n<16)return cesto(tira(k));if(n===16)return cesto(conf[i]);if(n===17)return cesto(tira(k),true);if(n===18)return acha(k,4);if(n===19)return intruso(k,4);return i%3===0?cesto(tira(k,x=>x[3]),true):i%3===1?acha(k,6):intruso(k,6)}]}
+jogo({id:'lixo',cat:'rac',ic:'♻\ufe0e',nome:'Separe o lixo',max:20,como:['Veja o objeto e clique no cesto certo da coleta seletiva.','As cores são as usadas no Brasil: azul para papel, vermelho para plástico, verde para vidro, amarelo para metal e marrom para orgânico.','A partir do nível 12 entram outros cestos: cinza para o que não se recicla, laranja para produtos perigosos, preto para madeira e branco para serviços de saúde.','A partir do nível 17 aparece só a cor do cesto. Se errar, a explicação aparece.'],inicia(c){
+  if(c.n>10)return perguntas(c,...perguntasLixo(c.n));
   const ks=Object.keys(CESTOS).slice(0,c.n<3?3:c.n<5?4:5),its=mistura(LIXO.filter(x=>ks.includes(x[2])));const R=Math.min(its.length,10);perguntas(c,R,i=>{const x=its[i];return{pede:'Em qual cesto vai?',cl:'cesto',corpo:h('div',{},h('div',{css:'font-size:min(6rem,17vh);line-height:1.15'},x[0]),h('div',{cl:'enun'},x[1])),ops:ks.map(k=>({h:k,ok:k===x[2],css:`--k:${CESTOS[k]}`})),exp:`${x[1]}: cesto de ${x[2].toLowerCase()}.`}})}});
 /* O que vem depois, níveis 11 a 30: cada nível traz uma regra nova e mistura com as dos 5 níveis anteriores. A lista termina com a resposta. */
 const REGRAS=(()=>{const r=rnd,anda=(a,n,f)=>{const s=[a];for(let i=0;i<n;i++)s.push(f(s.at(-1),i,s));return s},vezes=(a,n,f)=>[...Array(n)].map((_,i)=>f(a+i)),junta=(a,b)=>a.flatMap((x,i)=>i<b.length?[x,b[i]]:[x]),dif=(a,b,x)=>{let y;do y=r(a,b);while(y===x);return y};return[
@@ -809,15 +874,20 @@ jogo({id:'caca',cat:'lin',ic:'ABC',nome:'Caça-palavras',como:['Encontre no quad
     somErro();aviso('Essa não está na lista. Clique na primeira e na última letra da palavra.')}
   function dica(){const p=ps.find(x=>!lis[x].classList.contains('ok'));if(!p)return;for(let i=0;i<N;i++)for(let j=0;j<N;j++)for(const [dl,dc] of dirs){if([...p].every((x,k)=>g[i+dl*k]?.[j+dc*k]===x)){dicas++;cs.forEach(x=>x.classList.remove('sel'));sel=[i,j];cs[i*N+j].classList.add('sel');aviso(`${p} começa na letra marcada. Agora clique na última letra.`);return}}}
   c.prog(`0 de ${Q} palavras`);c.poe(h('div',{cl:'cp'},h('div',{cl:'tab',css:`grid-template-columns:repeat(${N},auto);--t:${emPe()?`min(${(58/N).toFixed(2)}vh,calc((100vw - 2.4rem)/${N}),3.4rem)`:`min(${Math.floor(78/N)}vh,${Math.floor(60/N)}vw,3.4rem)`}`},cs),h('div',{},h('p',{cl:'pede'},'Tema: '+tema),h('ul',{},[...ps].sort().map(p=>lis[p]=h('li',{},p))),h('div',{css:'margin-top:.8rem'},bt('Dica',dica)))))}});
-jogo({id:'embaralhada',cat:'lin',ic:'🔤',nome:'Palavra embaralhada',como:['As letras estão fora de ordem.','Clique nas letras, uma por uma, para formar a palavra. O tema ajuda a descobrir.','As palavras que você já tentou ficam escritas embaixo.'],inicia(c){
+jogo({id:'embaralhada',cat:'lin',ic:'🔤',nome:'Palavra embaralhada',como:['As letras estão fora de ordem.','Clique nas letras, uma por uma, para formar a palavra. O tema ajuda a descobrir.','Para tirar uma letra, clique nela no lugar onde foi colocada.','Também dá para digitar no teclado do computador. A tecla de apagar tira a última letra.','As palavras que você já tentou ficam escritas embaixo.'],inicia(c){
   const mx=4+Math.ceil(c.n/2),mn=c.n<3?4:Math.min(6,mx-2),L=Object.entries(TEMAS).flatMap(([t,l])=>l.filter(p=>p.length>=mn&&p.length<=mx).map(p=>[t,p])),ws=amostra(L,6);let r=0,pts=0;
   (function prox(){if(r===6)return c.fim(pts/6,`Você formou ${pts} de 6 palavras sem dica.`);const [t,p]=ws[r++];c.prog(`${r} de 6`);let emb;do emb=mistura([...p]);while(emb.join('')===p);let us=[],aj=false,trava=false;c.renova();const feitas=[],tent=h('div',{cl:'tentou'});
     const vg=h('div',{cl:'vagas',css:`--v:min(3.6rem,calc((100vw - 1.6rem)/${p.length} - .4rem))`}),ls=emb.map((x,i)=>h('button',{cl:'letra',on:()=>poe(i)},x)),ret=h('div',{cl:'retorno',role:'status'});
-    const des=()=>{vg.replaceChildren(...[...p].map((_,i)=>h('div',{cl:'vaga'+(us[i]!=null?' com':'')},us[i]!=null?emb[us[i]]:'')));ls.forEach((b,i)=>b.disabled=us.includes(i))};
-    function poe(i){if(trava||us.includes(i))return;us.push(i);ret.textContent='';som(450+us.length*40,.07);des();if(us.length<p.length)return;
-      if(us.map(k=>emb[k]).join('')===p){trava=true;if(!aj)pts++;somCerto();ret.className='retorno ok';ret.textContent='✓ '+p+'!';c.depois(prox,1300)}else{const w=us.map(k=>emb[k]).join(''),ja=feitas.includes(w);if(ja)som(230,.22);else{somErro();feitas.push(w)}tent.replaceChildren('Já tentadas: ',...feitas.map(x=>h('span',{cl:ja&&x===w?'rep':''},x)));trava=true;vg.classList.add('treme');ret.textContent=ja?'Você já tentou essa palavra.':'Ainda não é essa. Tente outra ordem.';c.depois(()=>{vg.classList.remove('treme');us=[];trava=false;des()},1200)}}
-    const dica=()=>{if(trava)return;aj=true;let k=0;while(k<us.length&&emb[us[k]]===p[k])k++;us=us.slice(0,k);poe(emb.findIndex((x,i)=>x===p[k]&&!us.includes(i)))};
-    c.poe(h('p',{cl:'pede'},'Tema: '+t),vg,h('div',{cl:'vagas'},ls),h('div',{cl:'linha'},bt('↶ Apagar letra',()=>{if(!trava){us.pop();des()}}),bt('Dica',dica)),ret,tent);des()})()}});
+    /* us[i]: qual letra está na vaga i, ou null. Tirar uma letra deixa a vaga aberta, e a próxima letra entra na primeira vaga livre. */
+    us=Array(p.length).fill(null);
+    const tira=i=>{if(trava||us[i]==null)return;us[i]=null;ret.textContent='';som(380,.06);des()};
+    const des=()=>{vg.replaceChildren(...us.map((k,i)=>k==null?h('div',{cl:'vaga'}):h('button',{cl:'vaga com','aria-label':`Tirar a letra ${emb[k]}`,on:()=>tira(i)},emb[k])));ls.forEach((b,i)=>b.disabled=us.includes(i))};
+    function poe(i){const v=us.indexOf(null);if(trava||i<0||v<0||us.includes(i))return;us[v]=i;ret.textContent='';som(450+v*40,.07);des();if(us.includes(null))return;
+      if(us.map(k=>emb[k]).join('')===p){trava=true;if(!aj)pts++;somCerto();ret.className='retorno ok';ret.textContent='✓ '+p+'!';c.depois(prox,1300)}else{const w=us.map(k=>emb[k]).join(''),ja=feitas.includes(w);if(ja)som(230,.22);else{somErro();feitas.push(w)}tent.replaceChildren('Já tentadas: ',...feitas.map(x=>h('span',{cl:ja&&x===w?'rep':''},x)));trava=true;vg.classList.add('treme');ret.textContent=ja?'Você já tentou essa palavra.':'Ainda não é essa. Tente outra ordem.';c.depois(()=>{vg.classList.remove('treme');us.fill(null);trava=false;des()},1200)}}
+    const dica=()=>{if(trava)return;aj=true;let k=0;while(us[k]!=null&&emb[us[k]]===p[k])k++;us.fill(null,k);poe(emb.findIndex((x,i)=>x===p[k]&&!us.includes(i)))};
+    if(!c.perdeu)document.onkeydown=e=>{if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector('.veu'))return;if(e.key==='Backspace'){e.preventDefault();let i=p.length-1;while(i>=0&&us[i]==null)i--;tira(i)}
+      else if(e.key.length===1){const x=e.key.normalize('NFD')[0].toUpperCase();if(x>='A'&&x<='Z'){e.preventDefault();poe(emb.findIndex((y,i)=>y===x&&!us.includes(i)))}}};
+    c.poe(h('p',{cl:'pede'},'Tema: '+t),vg,h('div',{cl:'vagas'},ls),h('div',{cl:'linha'},bt('Dica',dica)),ret,tent);des()})()}});
 jogo({id:'proverbios',cat:'lin',ic:'💬',nome:'Complete o ditado',como:['Leia o começo do ditado popular.','Escolha o final certo.','A cada nível aparecem ditados menos comuns e finais mais parecidos.'],inicia(c){
   /* Finais errados: até o nível 3, de ditados com outro começo; do 8 em diante, de preferência com a mesma primeira palavra. */
   const f=faixa(PROV,c.n),l=amostra(f,8),q=c.n<4?3:c.n<8?4:5,pri=c.n<4?-1:c.n<8?0:1,ini=x=>x[0].split(' ')[0];
