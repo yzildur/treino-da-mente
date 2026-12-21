@@ -633,9 +633,9 @@ function geraFuga(n,maxN){const {N:alvo,mx,reta,aperto,quadros}=nivelFuga(n),N=M
   let melhor=um1();if(quadros>1){const nota=g=>{const x=ondasFuga(g);return x.ondas-12*x.livres/g.A.length+8*g.oc.filter(k=>k>=0).length/g.oc.length};let m=nota(melhor);for(let k=1;k<quadros;k++){const g=um1(),v=nota(g);if(v>m){m=v;melhor=g}}}
   return melhor}
 jogo({id:'fuga',cat:'rac',ic:'↗\ufe0e',nome:'Setas em fuga',max:50,como:['Cada seta sai do quadro andando para a frente, na direção da ponta.','Clique em uma seta que tenha o caminho livre até a borda. Se outra seta estiver no caminho, ela não sai.','Tire todas as setas do quadro.','São 50 níveis. Do 11 em diante as setas ficam mais longas e com mais curvas. Do 21 em diante, uma prende a outra e poucas começam livres.'],inicia(c){
-  /* O tamanho do quadro também respeita a tela, para os pontos não ficarem pequenos demais para o dedo ou o mouse. */
+  /* O tamanho do quadro também respeita a tela, para os pontos não ficarem pequenos demais para o dedo ou o mouse; o zoom ajuda nos quadros cheios. */
   const rem=parseFloat(getComputedStyle(document.documentElement).fontSize),px=Math.min(innerWidth*.94,innerHeight-15.5*rem,36*rem);
-  const {N,A,oc,raio}=geraFuga(c.n,Math.max(5,Math.floor(px/(TOQUE||celular()?29:24))));
+  const {N,A,oc,raio}=geraFuga(c.n,Math.max(5,Math.floor(px/(TOQUE||celular()?26:22))));
   const svg=sv('svg',{viewBox:`0 0 ${N} ${N}`,class:'quadro'}),ret=h('div',{cl:'retorno',role:'status'});let erros=0,dicas=0,resta=A.length;
   for(let k=0;k<N*N;k++)svg.append(sv('circle',{cx:k%N+.5,cy:Math.floor(k/N)+.5,r:.05,fill:'#a9b8c8'}));
   A.forEach((a,i)=>{const pts=a.p.map(([l,q])=>`${q+.5},${l+.5}`).join(' '),[l,q]=a.p.at(-1),x=q+.5,y=l+.5,dx=a.d[1],dy=a.d[0],cor=TINTAS[i%TINTAS.length];
@@ -646,18 +646,18 @@ jogo({id:'fuga',cat:'rac',ic:'↗\ufe0e',nome:'Setas em fuga',max:50,como:['Cada
     a.g.onclick=()=>toca(i);a.g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toca(i)}};svg.append(a.g)});
   const limpa=()=>svg.querySelectorAll('.nao,.dica,.bloq').forEach(e=>e.classList.remove('nao','dica','bloq'));
   const livre=a=>!a.fora&&raio(a).every(k=>oc[k]<0);
-  /* A seta sai como uma cobra: a ponta segue em frente e o corpo passa pelos mesmos pontos, fazendo as curvas, até sumir pela borda. */
+  /* A seta sai como uma cobra: a ponta segue em frente e o corpo passa pelos mesmos pontos, fazendo as curvas, até a cauda cruzar a borda.
+     Vale também com "reduzir movimento" ligado no aparelho: o movimento é o próprio jogo. Devolve quanto tempo a saída leva. */
   function anda(a){const ex=[...a.p];let [l,q]=a.p.at(-1);for(let k=0;k<=N+a.p.length;k++){l+=a.d[0];q+=a.d[1];ex.push([l,q])}
     const L=a.p.length,fimS=Math.min(ex.length-L,L+raio(a).length+.6),linha=a.g.querySelector('.marca'),tri=a.g.querySelector('polygon');a.g.style.pointerEvents='none';a.g.querySelectorAll('polyline')[1].remove();
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return a.g.classList.add('some');
     const em=u=>{const i=Math.min(Math.floor(u),ex.length-2),f=u-i;return[ex[i][1]+.5+(ex[i+1][1]-ex[i][1])*f,ex[i][0]+.5+(ex[i+1][0]-ex[i][0])*f]};
-    const t0=performance.now();
-    (function passo(t){if(!c.vivo)return;const s=Math.min(Math.max(0,t-t0)*.01,fimS),pts=[em(s)];for(let k=Math.floor(s)+1;k<s+L-1;k++)pts.push([ex[k][1]+.5,ex[k][0]+.5]);pts.push(em(s+L-1));
+    const t0=performance.now(),VEL=.006;/* pontos por milissegundo */
+    (function passo(t){if(!c.vivo)return;const s=Math.min(Math.max(0,t-t0)*VEL,fimS),pts=[em(s)];for(let k=Math.floor(s)+1;k<s+L-1;k++)pts.push([ex[k][1]+.5,ex[k][0]+.5]);pts.push(em(s+L-1));
       linha.setAttribute('points',pts.map(p=>p[0].toFixed(3)+','+p[1].toFixed(3)).join(' '));tri.setAttribute('transform',`translate(${(a.d[1]*s).toFixed(3)},${(a.d[0]*s).toFixed(3)})`);
-      if(s<fimS)requestAnimationFrame(passo);else a.g.classList.add('some')})(t0)}
+      if(s<fimS)requestAnimationFrame(passo);else a.g.classList.add('some')})(t0);return fimS/VEL}
   function toca(i){const a=A[i];if(a.fora)return;limpa();ret.className='retorno';ret.textContent='';const b=raio(a).find(k=>oc[k]>=0);
-    if(b==null){a.fora=true;resta--;a.p.forEach(x=>oc[x[0]*N+x[1]]=-1);anda(a);som(500+(A.length-resta)*12,.1);
-      c.prog(resta===1?'1 seta':`Faltam ${resta}`);if(!resta){somCerto();c.prog('Pronto!');c.depois(()=>c.fim(1-erros*.1-dicas*.1,erros?`Você tirou as ${A.length} setas, com ${erros} ${erros===1?'seta bloqueada':'setas bloqueadas'}.`:`Você tirou as ${A.length} setas sem nenhum bloqueio.`),800)}}
+    if(b==null){a.fora=true;resta--;a.p.forEach(x=>oc[x[0]*N+x[1]]=-1);const dura=anda(a);som(500+(A.length-resta)*12,.1);
+      c.prog(resta===1?'1 seta':`Faltam ${resta}`);if(!resta){somCerto();c.prog('Pronto!');c.depois(()=>c.fim(1-erros*.1-dicas*.1,erros?`Você tirou as ${A.length} setas, com ${erros} ${erros===1?'seta bloqueada':'setas bloqueadas'}.`:`Você tirou as ${A.length} setas sem nenhum bloqueio.`),dura+500)}}
     else{erros++;somErro();a.g.classList.add('nao');A[oc[b]].g.classList.add('bloq');ret.classList.add('nao');ret.textContent='Esta seta está bloqueada pela seta marcada em amarelo.';c.depois(()=>{if(!a.fora)limpa()},2200)}}
   const dica=()=>{limpa();const a=A.find(livre);if(!a)return;dicas++;a.g.classList.add('dica');ret.className='retorno';ret.textContent='A seta marcada em amarelo tem o caminho livre.'};
   c.prog(`Faltam ${A.length}`);c.poe(h('p',{cl:'pede'},'Clique em uma seta com o caminho livre'),svg,ret,bt('Dica',dica));c.convida()}});
